@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: headshot-hq
+    runtime: static
+    buildCommand: "echo no build needed"
+    staticPublishPath: .
