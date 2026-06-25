@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HEADSHOT HQ — Central Tática do Time</title>
+<style>
+  :root{
+    --bg:#0d1014; --panel:#141a21; --panel2:#1b232d; --line:#26303c;
+    --ink:#e7edf3; --muted:#8a98a8; --dim:#5d6b7a;
+    --orange:#ff7a1a; --orange-dim:#c25c10; --ct:#5aa9ff; --t:#e0b53f;
+    --green:#46d369; --red:#ff5a5a; --purple:#b98bff;
+    --r:12px; --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",system-ui,Arial,sans-serif;background:
+      radial-gradient(1200px 600px at 80% -10%,rgba(255,122,26,.10),transparent 60%),
+      radial-gradient(900px 500px at -10% 10%,rgba(90,169,255,.07),transparent 55%),
+      var(--bg);
+    color:var(--ink);min-height:100vh;font-size:15px;line-height:1.5}
+  h1,h2,h3,h4{line-height:1.2}
+  ::selection{background:var(--orange);color:#0d1014}
+  a{color:var(--orange)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+  button{font-family:inherit;cursor:pointer}
+  .hide{display:none!important}
+
+  /* ===== LOGIN ===== */
+  #login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 18px}
+  .logo{font-weight:900;letter-spacing:3px;font-size:13px;color:var(--orange);margin-bottom:6px}
+  #login h1{font-size:clamp(30px,5vw,48px);font-weight:900;letter-spacing:-1px;text-align:center}
+  #login h1 span{color:var(--orange)}
+  #login p.sub{color:var(--muted);margin:10px 0 36px;text-align:center;max-width:560px}
+  .roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;width:100%;max-width:1000px}
+  .pcard{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:var(--r);padding:22px 18px;text-align:center;transition:.18s;position:relative;overflow:hidden}
+  .pcard:hover{transform:translateY(-4px);border-color:var(--orange);box-shadow:var(--shadow)}
+  .pcard .av{width:64px;height:64px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:24px;color:#0d1014;background:var(--orange)}
+  .pcard .nm{font-weight:800;font-size:19px}
+  .pcard .rl{color:var(--muted);font-size:12.5px;margin-top:3px;text-transform:uppercase;letter-spacing:1px}
+  .pcard .tag{position:absolute;top:10px;right:10px;font-size:10px;font-weight:700;padding:3px 7px;border-radius:20px;background:#0d1014;border:1px solid var(--line);color:var(--muted)}
+  .coachline{margin-top:34px;color:var(--dim);font-size:12.5px;text-align:center;max-width:640px}
+
+  /* ===== APP SHELL ===== */
+  #app{min-height:100vh;display:flex;flex-direction:column}
+  header.top{position:sticky;top:0;z-index:30;background:rgba(13,16,20,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .topbar{display:flex;align-items:center;gap:14px;padding:11px 0}
+  .brand{font-weight:900;letter-spacing:2px;font-size:13px;color:var(--orange);white-space:nowrap}
+  .who{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .who .av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#0d1014;background:var(--orange)}
+  .who .meta{line-height:1.15}
+  .who .meta b{font-size:14px}
+  .who .meta small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600}
+  .btn:hover{border-color:var(--orange)}
+  .btn.sm{padding:4px 9px;font-size:12px}
+  .btn.pri{background:var(--orange);color:#0d1014;border-color:var(--orange)}
+  .btn.pri:hover{background:#ff8c3a}
+
+  nav.tabs{display:flex;gap:4px;overflow-x:auto;padding:0 0 0;border-bottom:1px solid var(--line);scrollbar-width:thin}
+  nav.tabs button{background:none;border:none;color:var(--muted);padding:12px 14px;font-size:13.5px;font-weight:700;
+    border-bottom:2px solid transparent;white-space:nowrap}
+  nav.tabs button:hover{color:var(--ink)}
+  nav.tabs button.on{color:var(--orange);border-bottom-color:var(--orange)}
+
+  main{padding:24px 0 60px;flex:1}
+  .view{animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ===== COMPONENTS ===== */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:18px}
+  .card h2{font-size:19px;margin-bottom:4px}
+  .card h3{font-size:16px;margin:18px 0 8px}
+  .card .lead{color:var(--muted);margin-bottom:14px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:#0d1014;border:1px solid var(--line);color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .pill.ct{color:var(--ct);border-color:rgba(90,169,255,.4)}
+  .pill.t{color:var(--t);border-color:rgba(224,181,63,.4)}
+  .pill.o{color:var(--orange);border-color:rgba(255,122,26,.4)}
+  .kv{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+  .kv:last-child{border:none}
+  .kv b{color:var(--orange);min-width:130px;flex-shrink:0}
+  ul.tick{list-style:none}
+  ul.tick li{padding:5px 0 5px 24px;position:relative;font-size:14px}
+  ul.tick li:before{content:"▸";position:absolute;left:4px;color:var(--orange)}
+  .note{background:var(--panel2);border-left:3px solid var(--orange);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:13.5px;color:var(--muted)}
+  .note b{color:var(--ink)}
+  .sectitle{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--dim);text-transform:uppercase;margin:6px 0 14px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .chip{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:8px 14px;border-radius:30px;font-weight:700;font-size:13px;transition:.15s}
+  .chip:hover{color:var(--ink);border-color:var(--orange)}
+  .chip.on{background:var(--orange);color:#0d1014;border-color:var(--orange)}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:800}
+  tr:hover td{background:var(--panel2)}
+  .num{color:var(--green);font-weight:700;font-variant-numeric:tabular-nums}
+  .neg{color:var(--red)}
+
+  /* training tracker */
+  .drill{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:var(--panel2);transition:.15s}
+  .drill.done{border-color:var(--green);background:rgba(70,211,105,.06)}
+  .drill input[type=checkbox]{width:22px;height:22px;accent-color:var(--green);margin-top:2px;cursor:pointer;flex-shrink:0}
+  .drill .body{flex:1}
+  .drill .body .t{font-weight:700}
+  .drill .body .d{color:var(--muted);font-size:13px;margin-top:2px}
+  .drill .body .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px}
+  .drill .body .meta span{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:#0d1014;border:1px solid var(--line);color:var(--muted)}
+
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:16px;text-align:center}
+  .stat .big{font-size:30px;font-weight:900;color:var(--orange);font-variant-numeric:tabular-nums}
+  .stat .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+
+  .bar{height:9px;background:#0d1014;border-radius:20px;overflow:hidden;margin-top:6px;border:1px solid var(--line)}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--orange-dim),var(--orange))}
+
+  textarea,input[type=text],input[type=date],input[type=number],select{width:100%;background:#0d1014;border:1px solid var(--line);color:var(--ink);
+    border-radius:8px;padding:9px 11px;font-family:inherit;font-size:14px}
+  textarea:focus,input:focus,select:focus{outline:none;border-color:var(--orange)}
+  label.fld{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 5px;text-transform:uppercase;letter-spacing:.5px}
+
+  .logitem{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:var(--panel2)}
+  .logitem .top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .logitem .top .dt{font-weight:800;color:var(--orange);font-size:13px}
+  .logitem .top .du{font-size:12px;color:var(--muted)}
+  .logitem .tx{margin-top:6px;font-size:13.5px;white-space:pre-wrap}
+  .del{background:none;border:none;color:var(--dim);font-size:18px;line-height:1}
+  .del:hover{color:var(--red)}
+
+  .acc{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+  .acc>summary{padding:13px 16px;cursor:pointer;font-weight:700;background:var(--panel2);list-style:none;display:flex;justify-content:space-between;align-items:center}
+  .acc>summary::-webkit-details-marker{display:none}
+  .acc>summary:after{content:"+";color:var(--orange);font-size:20px;font-weight:800}
+  .acc[open]>summary:after{content:"–"}
+  .acc .inner{padding:16px}
+  .muted{color:var(--muted)}
+  .small{font-size:12.5px}
+  .highlight-me{box-shadow:0 0 0 2px var(--orange) inset;border-radius:10px}
+  footer{text-align:center;color:var(--dim);font-size:12px;padding:24px 0 40px}
+  .badge-role{font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px;background:rgba(255,122,26,.14);color:var(--orange);border:1px solid rgba(255,122,26,.3)}
+
+  /* ===== ESCOLA DE ECONOMIA ===== */
+  .lesson-rail{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin}
+  .lesson-tab{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-align:left;min-width:140px;transition:.15s}
+  .lesson-tab:hover{border-color:var(--orange)}
+  .lesson-tab.on{background:linear-gradient(180deg,var(--panel2),var(--panel));border-color:var(--orange);box-shadow:0 0 0 1px var(--orange) inset}
+  .lesson-tab .ln{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--dim);text-transform:uppercase}
+  .lesson-tab.on .ln{color:var(--orange)}
+  .lesson-tab .lt{font-weight:700;font-size:13px;margin-top:2px;color:var(--ink)}
+  .lesson-tab .lcheck{color:var(--green);font-weight:900}
+
+  .teach{display:flex;gap:12px;background:linear-gradient(180deg,rgba(255,122,26,.08),transparent);border:1px solid rgba(255,122,26,.25);border-radius:12px;padding:14px 16px;margin:14px 0}
+  .teach .face{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:var(--orange);color:#0d1014;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900}
+  .teach .speak b{color:var(--orange)}
+  .teach .speak{font-size:14px}
+
+  .money{color:var(--green);font-weight:800;font-variant-numeric:tabular-nums}
+  .cost{color:var(--red);font-weight:800;font-variant-numeric:tabular-nums}
+
+  .flowcard{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel2)}
+  .flowcard h4{font-size:15px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .flowcard .when{font-size:12px;color:var(--muted);margin-bottom:8px}
+  .flowcard ul.tick li{font-size:13px}
+
+  /* escada do loss bonus */
+  .ladder{display:flex;flex-direction:column-reverse;gap:6px;margin:14px 0}
+  .rung{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:var(--panel2);transition:.2s;opacity:.55}
+  .rung.active{opacity:1;border-color:var(--orange);background:rgba(255,122,26,.10);transform:translateX(6px)}
+  .rung .rstep{font-weight:900;color:var(--dim);width:18px}
+  .rung.active .rstep{color:var(--orange)}
+  .rung .rbar{flex:1;height:10px;background:#0d1014;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+  .rung .rbar i{display:block;height:100%;background:linear-gradient(90deg,var(--orange-dim),var(--orange))}
+  .rung .rval{font-weight:800;color:var(--green);font-variant-numeric:tabular-nums;width:74px;text-align:right}
+
+  /* calculadora de loadout */
+  .calc-row{margin:14px 0}
+  .calc-row>.lbl{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px}
+  .opts{display:flex;flex-wrap:wrap;gap:7px}
+  .opt{background:#0d1014;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:600;transition:.12s}
+  .opt:hover{color:var(--ink);border-color:var(--orange)}
+  .opt.on{background:var(--orange);color:#0d1014;border-color:var(--orange);font-weight:800}
+  .opt .p{opacity:.7;font-size:11px}
+  .opt.on .p{opacity:.85}
+  .stepper{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0d1014}
+  .stepper button{background:none;border:none;color:var(--orange);font-size:16px;font-weight:900;width:30px;height:32px}
+  .stepper button:hover{background:var(--panel2)}
+  .stepper .val{min-width:26px;text-align:center;font-weight:800}
+  .nade-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .nade-line:last-child{border:none}
+  .nade-line .nm{font-size:13.5px}
+  .nade-line .nm small{color:var(--dim);display:block;font-size:11px}
+
+  .calc-result{border:1px solid var(--line);border-radius:12px;padding:16px;background:#0d1014;text-align:center;margin-top:8px}
+  .calc-result .total{font-size:34px;font-weight:900;color:var(--orange);font-variant-numeric:tabular-nums}
+  .calc-result .verdict{display:inline-block;margin-top:6px;font-weight:800;font-size:13px;padding:4px 12px;border-radius:20px}
+  .v-full{background:rgba(70,211,105,.15);color:var(--green);border:1px solid rgba(70,211,105,.4)}
+  .v-force{background:rgba(224,181,63,.15);color:var(--t);border:1px solid rgba(224,181,63,.4)}
+  .v-eco{background:rgba(90,169,255,.15);color:var(--ct);border:1px solid rgba(90,169,255,.4)}
+  .budget-presets{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:10px}
+
+  /* quiz */
+  .quiz{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;background:var(--panel2)}
+  .quiz .qh{display:flex;gap:10px;align-items:baseline;margin-bottom:4px}
+  .quiz .qn{font-weight:900;color:var(--orange);font-size:13px}
+  .quiz .scn{color:var(--muted);font-size:12.5px;font-style:italic;margin-bottom:12px}
+  .qopt{display:block;width:100%;text-align:left;background:#0d1014;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:11px 14px;margin-bottom:8px;font-size:13.5px;transition:.12s}
+  .qopt:hover:not(:disabled){border-color:var(--orange)}
+  .qopt:disabled{cursor:default}
+  .qopt.correct{border-color:var(--green);background:rgba(70,211,105,.12)}
+  .qopt.wrong{border-color:var(--red);background:rgba(255,90,90,.10)}
+  .qfb{margin-top:6px;font-size:13px;border-radius:0 8px 8px 0;padding:10px 13px;border-left:3px solid var(--orange);background:rgba(255,122,26,.07)}
+  .qfb.ok{border-left-color:var(--green);background:rgba(70,211,105,.07)}
+  .quiz-score{text-align:center;font-weight:800;color:var(--orange);margin-top:6px}
+
+  /* ===== RADAR / MAPA DA TÁTICA ===== */
+  .radar{width:100%;max-width:560px;display:block;margin:0 auto;border-radius:10px}
+  .modal{position:fixed;inset:0;z-index:100;background:rgba(6,9,12,.82);backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 14px}
+  .modal .sheet{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:760px;width:100%;box-shadow:var(--shadow);animation:pop .2s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+  .modal .mhead{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);border-radius:16px 16px 0 0;z-index:2}
+  .modal .mhead .mt{font-weight:800;font-size:16px}
+  .modal .mhead .ms{color:var(--muted);font-size:12.5px}
+  .modal .mclose{margin-left:auto;background:var(--panel2);border:1px solid var(--line);color:var(--ink);width:34px;height:34px;border-radius:8px;font-size:18px;line-height:1}
+  .modal .mclose:hover{border-color:var(--red);color:var(--red)}
+  .modal .mbody{padding:18px}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
+  .legend .li{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .legend .dot{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;color:#0c1117;border:1px solid #0c1117}
+  .legend .udot{width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:900;color:#0c1117}
+  .maplegend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px}
+  .maplegend .ml{font-size:11px;color:var(--dim);display:flex;align-items:center;gap:5px}
+  .maplegend .sw{width:12px;height:12px;border-radius:3px;border:1px solid}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="login">
+  <div class="logo">★ HEADSHOT HQ ★</div>
+  <h1>Central Tática do <span>Time</span></h1>
+  <p class="sub">Quem está treinando hoje? Clique no seu nome — tudo abre direcionado pra sua função, mas você pode navegar o time inteiro.</p>
+  <div class="roster" id="roster"></div>
+  <div class="coachline">"Time mediano vira superequipe com repetição burra das coisas certas. 3h+ por dia, todo dia, com propósito. — Coach"</div>
+</section>
+
+<!-- ============ APP ============ -->
+<section id="app" class="hide">
+  <header class="top">
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">★ HEADSHOT HQ</div>
+        <div class="who">
+          <div class="av" id="whoAv">K</div>
+          <div class="meta"><b id="whoName">—</b><small id="whoRole">—</small></div>
+          <button class="btn sm" onclick="logout()">Trocar jogador</button>
+        </div>
+      </div>
+      <nav class="tabs" id="tabs"></nav>
+    </div>
+  </header>
+  <main><div class="wrap" id="content"></div></main>
+  <footer>HEADSHOT HQ · seus dados ficam salvos só neste navegador (localStorage) · feito pelo Coach</footer>
+  <div id="tacModal" class="modal hide" onclick="if(event.target===this)closeTacticMap()"></div>
+</section>
+
+<script>
+/* =====================================================================
+   DADOS — JOGADORES, FUNÇÕES, TREINOS, MAPAS, TÁTICAS, ECONOMIA
+   ===================================================================== */
+const PLAYERS = {
+  krock:   {name:"krock",   role:"AWPER",          tag:"AWP",     color:"#ff7a1a"},
+  Xavasco: {name:"Xavasco", role:"ENTRY FRAGGER",  tag:"ENTRY",   color:"#ff5a5a"},
+  Kalzera: {name:"Kalzera", role:"LURKER",         tag:"LURK",    color:"#b98bff"},
+  Roxx:    {name:"Roxx",    role:"ÂNCORA / TRADER", tag:"ANCHOR", color:"#5aa9ff"},
+  Jeyson:  {name:"Jeyson",  role:"IGL + SUPORTE",  tag:"IGL",     color:"#46d369"}
+};
+
+/* ---- DESCRIÇÃO COMPLETA DAS FUNÇÕES ---- */
+const ROLES = {
+  krock:{
+    title:"AWPER — o pilar econômico e de espaço",
+    style:"Sniper de impacto. Você define o ritmo: uma AWP viva muda o jeito que o adversário joga.",
+    mind:["Disciplina de peek vale mais que reflexo. Pré-mire o ângulo, não 'caça' a mira.",
+      "Cada peek tem plano de fuga ANTES de você espiar. Saiba seu re-posicionamento.",
+      "Você é caro. Morte sua sem troca = round perdido na economia do time.",
+      "No CT você atrasa; no T você abre. Mude a mentalidade conforme o lado."],
+    ct:["Hold de ângulos longos com escape pré-decidido (jiggle/shoulder peek pra info).",
+      "Re-posicione depois de CADA tiro — nunca dê o segundo peek do mesmo lugar.",
+      "Joga off-angle quando eles esperam o ângulo óbvio.",
+      "Falback cedo se a bomba foi pro outro lado — não morra segurando 1x5."],
+    t:["Peek de informação com flash do suporte (Jeyson) antes do peek de kill.",
+      "Hold de flanco/meia pra pegar rotação adversária com a AWP.",
+      "Em execute, você é o segundo a entrar — espera o espaço do Xavasco e pega o refrag.",
+      "Sabe a hora de guardar: AWP salva > AWP morta em peek burro."],
+    drillTag:["Aim","AWP"],
+    keyDrills:["awp_flick","awp_peek","awp_reposition"]
+  },
+  Xavasco:{
+    title:"ENTRY FRAGGER — quem fura o site primeiro",
+    style:"Você abre o bombsite. Não é sobre ter K/D bonito — é sobre criar a primeira troca pro time entrar.",
+    mind:["Sua morte com troca garantida JÁ é sucesso. Entre sabendo que o Roxx/Jeyson te trocam.",
+      "Pré-aim agressivo: você joga pra ganhar o duelo de quem-vê-primeiro.",
+      "Sempre entre DEPOIS da utilidade (flash/smoke) — entry seco é só em leitura/eco.",
+      "Velocidade + crosshair na altura da cabeça. Conte os ângulos do site."],
+    ct:["No CT você vira agressor de info early ou segundo na retake (entra atrás de util).",
+      "Peeks coordenados com o time, não solo. Ganhe duelos de abertura no começo do round.",
+      "Não desperdice sua agressividade morrendo cedo sem valor."],
+    t:["Primeiro a cruzar o smoke/flash. Limpe o ângulo mais perigoso primeiro.",
+      "Comunique ANTES de morrer: 'um no fundo', 'dois A'. Sua info salva o round.",
+      "Treine os pré-aims de cada execute até virar memória muscular.",
+      "Entry com flash do suporte é o pão de cada dia — alinhe timing com Jeyson."],
+    drillTag:["Aim","Entry"],
+    keyDrills:["dm_entry","prefire_map","flash_entry"]
+  },
+  Kalzera:{
+    title:"LURKER — estilo fer (SK, 2017): duelista-lurker hiperagressivo",
+    style:"Você não é lurker passivo de info. É o fer 2017: solo no flanco, timing cirúrgico, abre espaço sozinho e pune a rotação.",
+    mind:["Timing é tudo: você anda DEVAGAR e ataca no momento que o CT rotaciona pro barulho do time.",
+      "fer-style = agressivo. Você procura o duelo no flanco, não fica escondido o round todo.",
+      "Você segura o flanco do time E ameaça a retaqueada. Dois empregos num só.",
+      "Late-round você é o clutcher — informação de som + agressão calculada."],
+    ct:["Aggro early de info (estilo fer no CT também): pega timing de entry adversário.",
+      "Joga off-positions, rota rápido e re-agride. Não fica parado de âncora.",
+      "Caça o lurker/flanco adversário antes que ele te pegue por trás."],
+    t:["LURK CLÁSSICO: enquanto o time faz barulho no A, você toma o meio/flanco vazio.",
+      "Ataque na rotação: o CT que sai pra ajudar morre pra você nas costas.",
+      "Segure a info do flanco — avise se a retake vem por onde você está.",
+      "Pega o pós-plant pelo lado de fora; você é o trade do trade."],
+    drillTag:["Aim","Movimento"],
+    keyDrills:["lurk_timing","prefire_map","clutch_1v1"]
+  },
+  Roxx:{
+    title:"ÂNCORA (CT) + TRADER (T) — a rocha e a segunda bala",
+    style:"No CT você segura o bombsite sozinho até a rotação chegar. No T você é a sombra do entry: onde o Xavasco morre, você troca.",
+    mind:["Âncora não morre fácil: ganhe TEMPO, não necessariamente o duelo de cabeça.",
+      "Você joga pelo time: 1 morte sua que atrasa 8 segundos pode salvar o round.",
+      "Como trader, sua distância pro entry é tudo: perto demais morre junto, longe demais não troca.",
+      "Disciplina de utilidade: molotov/flash pra atrasar é seu melhor amigo no anchor."],
+    ct:["Segure o site solo: jogue por tempo, use molotov/HE pra atrasar o push.",
+      "Recue pra ângulo seguro quando 2+ entram — viva pra retake com a rotação.",
+      "Decore os ângulos de fallback de CADA site que você ancora.",
+      "Não dê peek de herói: o time inteiro depende de você segurar até a rota chegar."],
+    t:["Cole no Xavasco: você entra MEIO SEGUNDO depois pra trocar a morte dele.",
+      "Crosshair onde o entry vai morrer, não onde você anda.",
+      "Re-frag instantâneo: quem matou seu entry está exposto — pune.",
+      "No pós-plant, segure crossfire com o time pra defender o desarme."],
+    drillTag:["Aim","Util"],
+    keyDrills:["dm_trade","anchor_hold","util_lineups"]
+  },
+  Jeyson:{
+    title:"IGL + SUPORTE — o cérebro e a utilidade",
+    style:"Você chama o jogo e abre mão de frags pelo time. Suas smokes/flashes fazem o Xavasco entrar e o krock pegar AWP. Lidera no meio do round.",
+    mind:["IGL bom adapta no meio do round com a info que chega — tenha plano A, B e default.",
+      "Suporte = você joga o utilitário, não os duelos. Frag é bônus.",
+      "Leia a economia do adversário e chame eco/force/full do SEU time.",
+      "Mantenha o time calmo: uma call clara vale mais que cinco gritos."],
+    ct:["Distribua o time pelos sites, ajuste rotação pela info do meio.",
+      "Chame quando segurar e quando dar (save) — economia do time é responsabilidade sua.",
+      "Use util de CT pra atrasar executes e ganhar tempo pra rotação do Roxx/krock."],
+    t:["Chame o default e os executes. Defina quem joga util em cada take.",
+      "Suas smokes/flashes abrem o site PRO Xavasco — alinhe timing de entry.",
+      "Leia a defesa: se eles stackam A, chame o B. Você comanda a rotação do time.",
+      "Pós-plant: posicione o crossfire e chame os tempos de desarme."],
+    drillTag:["Util","Tática"],
+    keyDrills:["util_lineups","exec_calls","vod_review"]
+  }
+};
+
+/* ---- BIBLIOTECA DE DRILLS (treinos) ---- */
+const DRILLS = {
+  // gerais / aquecimento
+  warmup_botz:{t:"Aquecimento — aim_botz (15 min)",d:"100 kills só rifle + 100 só pistola. Foco em flick curto e tracking. Sem música, modo sério.",tags:["Aquecimento","Aim"],min:15,roles:"all"},
+  warmup_dm:{t:"Deathmatch FFA (20 min)",d:"Só rifle, mira na cabeça SEMPRE. Conta quantas vezes você matou de HS. Meta: >60%.",tags:["Aquecimento","Aim"],min:20,roles:"all"},
+  recoil:{t:"Controle de recuo AK/M4 (15 min)",d:"Spray na parede a 10/15/20m até o padrão sair de olho fechado. AK 1ª-10ª bala perfeitas.",tags:["Aim"],min:15,roles:"all"},
+  prefire_map:{t:"Mapa de prefire (Yprac/prefire) (20 min)",d:"Roda os prefires do mapa do dia 2x. Decora os ângulos comuns de hold.",tags:["Aim","Mapa"],min:20,roles:"all"},
+  // AWP
+  awp_flick:{t:"AWP — flicks (aim_botz, 15 min)",d:"Botz em movimento, flick + parada total no tiro. AWP exige parar 100%. Treina no-scope curto também.",tags:["AWP","Aim"],min:15,roles:"krock"},
+  awp_peek:{t:"AWP — peeks com jiggle/shoulder (15 min)",d:"Treina shoulder peek pra info e wide peek pra kill. Sempre re-posiciona depois do tiro.",tags:["AWP"],min:15,roles:"krock"},
+  awp_reposition:{t:"AWP — re-posicionamento (demo, 15 min)",d:"Assiste 1 round seu: você ficou parado depois do tiro? Marca cada erro de não trocar de ângulo.",tags:["AWP","VOD"],min:15,roles:"krock"},
+  // Entry
+  dm_entry:{t:"DM agressivo de entrada (20 min)",d:"Joga puxando os duelos, nunca esperando. Vence o duelo de quem-vê-primeiro. Pré-aim na cabeça.",tags:["Entry","Aim"],min:20,roles:"Xavasco"},
+  flash_entry:{t:"Entry com flash (com o Jeyson) (20 min)",d:"Alinha timing: Jeyson joga a flash, você entra no estouro. Repete por execute de cada site.",tags:["Entry","Util"],min:20,roles:"Xavasco"},
+  // Lurker
+  lurk_timing:{t:"Timing de lurk (offline + demo) (20 min)",d:"Anda o flanco no tempo do barulho do time. Cronometra: quando o CT rotaciona, você ataca.",tags:["Movimento","Tática"],min:20,roles:"Kalzera"},
+  clutch_1v1:{t:"Clutch / retake.gg (20 min)",d:"Treina 1vX: som, posicionamento, isolamento de duelo. fer-style: pega a agressão na hora certa.",tags:["Aim","Tática"],min:20,roles:"Kalzera"},
+  // Anchor/Trader
+  dm_trade:{t:"DM em dupla / trade (20 min)",d:"Joga colado pra treinar o tempo de troca. Mira sempre onde a 1ª morte vai acontecer.",tags:["Aim","Trade"],min:20,roles:"Roxx"},
+  anchor_hold:{t:"Hold de âncora 1vX (Yprac, 20 min)",d:"Segura site sozinho contra bots. Treina ganhar TEMPO + fallback. Usa molotov de atraso.",tags:["Tática","Util"],min:20,roles:"Roxx"},
+  // IGL/Suporte
+  util_lineups:{t:"Lineups de utilidade (20 min)",d:"Decora smokes/flashes/molotovs dos executes do mapa do dia. Repete cada um 5x.",tags:["Util"],min:20,roles:"Jeyson"},
+  exec_calls:{t:"Treino de call (scrim/teamplay) (30 min)",d:"Chama default + 2 executes por mapa em voz alta com o time. Trabalha clareza, não volume.",tags:["Tática"],min:30,roles:"Jeyson"},
+  // time inteiro
+  exec_team:{t:"Executes de time (45 min)",d:"Roda os executes A e B do mapa do dia 6x cada, com utilitário completo. Posições fixas.",tags:["Tática","Time"],min:45,roles:"all"},
+  retake_team:{t:"Retakes de time (30 min)",d:"CT retoma o site com crossfire e util coordenada. Treina os 3 tipos: A, B e meio.",tags:["Tática","Time"],min:30,roles:"all"},
+  scrim:{t:"Scrim / MM 5 stack (60 min)",d:"Joga 1 partida séria aplicando as calls. Grava a demo pra revisar depois.",tags:["Time"],min:60,roles:"all"},
+  vod_review:{t:"VOD review do time (30 min)",d:"Assiste a demo do dia anterior. Cada um anota 1 erro de posicionamento e 1 acerto.",tags:["VOD","Time"],min:30,roles:"all"},
+  stretch:{t:"Mobilidade + descanso de olhos (10 min)",d:"Alonga punho/pescoço, regra 20-20-20 pros olhos. Performance vem de corpo descansado.",tags:["Saúde"],min:10,roles:"all"}
+};
+
+/* ---- PLANO SEMANAL (3h+/dia, diversificado) ---- */
+const WEEK = {
+  "Seg":{focus:"Fundamentos + Mirage",drills:["warmup_botz","recoil","prefire_map","exec_team","scrim"]},
+  "Ter":{focus:"Tiroteio + Inferno",drills:["warmup_dm","awp_flick","dm_entry","exec_team","retake_team"]},
+  "Qua":{focus:"Utilidade + Nuke",drills:["warmup_botz","util_lineups","flash_entry","exec_team","scrim"]},
+  "Qui":{focus:"Posicionamento + Ancient",drills:["warmup_dm","anchor_hold","lurk_timing","exec_team","vod_review"]},
+  "Sex":{focus:"Clutch + Anubis",drills:["warmup_botz","clutch_1v1","awp_peek","exec_team","scrim"]},
+  "Sáb":{focus:"DIA DE JOGO — scrims/torneio",drills:["warmup_dm","recoil","exec_calls","scrim","scrim"]},
+  "Dom":{focus:"Revisão leve + estratégia",drills:["warmup_botz","vod_review","exec_calls","stretch"]}
+};
+
+/* ---- MAPAS (por função, executes, eco/force, retake) ---- */
+const MAPS = {
+  Mirage:{
+    overview:"Mapa de controle de meio. Quem manda no meio (window/conector) decide as rotações. Padrão T pesado de A.",
+    roles:{
+      krock:"Meio (sniper de window) ou jungle no A. No T, abre o meio com peek de info. Falback A ramp.",
+      Xavasco:"Entry no A (palette/tetto) ou rush B apto. Primeiro a cruzar smoke do CT/jungle.",
+      Kalzera:"Lurk pelo meio/B-apt enquanto o time faz A. Pega o rotacionado de conector.",
+      Roxx:"Âncora B (segura bench/apt) no CT. No T, trader colado no Xavasco no A.",
+      Jeyson:"IGL no meio. Smokes de execute A (CT, jungle, stairs) e controle de window."
+    },
+    ct:["Setup padrão 2A-1Mid-2B. Window é prioridade — perdeu window, perdeu meio.","Roxx ancora B; rotação rápida pelo meio. krock no jungle/conector pega o A.","Use util pra atrasar: molotov no palette/ramp dá tempo de rotação."],
+    t:["Default: pega meio com smoke top-mid + flash, abre opções A/B.","Tomou meio = força rotação CT, agora escolhe o site mais fraco.","Lurk do Kalzera por B-apt cobre o flanco enquanto o time vai pro A."],
+    exec:[
+      {n:"Execute A (4-1)",s:"Smokes: CT, Jungle, Stairs. Flash sobre o palette. Xavasco entra por palette, Roxx troca, krock segura tetto. Kalzera lurka B."},
+      {n:"Split A (meio + ramp)",s:"3 pelo meio→conector, 2 por ramp. Flash coordenada do Jeyson. Pega o A no pincer."},
+      {n:"Rush B fast",s:"Smoke kitchen, flash apt. Xavasco + Roxx entram, Kalzera segura kitchen, krock fundo. Bom contra B leve."}
+    ],
+    eco:"Eco T: stack 5 no B-apt com pistola ou 5 no meio agressivo (force de Deagle). CT eco: empilha 1 site, joga por trade, salva pra próxima.",
+    force:"Force T: 5x meio com SMG/shotgun + flash — ganha o duelo de perto. CT force: agrupa, joga pela faca/UMP em ângulos curtos."
+  },
+  Inferno:{
+    overview:"Mapa de utilidade e tempo. Banana e meia (mid) são as artérias. CT segura com molotov; T quebra com fumaça e paciência.",
+    roles:{
+      krock:"AWP de banana (CT) — atrasa o B sozinho. No T, segura meia ou pega pick de banana.",
+      Xavasco:"Entry no A (por aps/short) ou rush banana B. Primeiro no estouro de flash.",
+      Kalzera:"Lurk por meia enquanto o time vai banana, ou flanco apartamentos no A.",
+      Roxx:"Âncora A (segura pit/graveyard) ou banana com molly. Trader no T.",
+      Jeyson:"IGL. Molotovs de banana, smokes de execute A (CT, library, coffin)."
+    },
+    ct:["Banana é tudo no B — molotov de Roxx/Jeyson atrasa e dá pick de AWP pro krock.","A: âncora no pit, util pra segurar short/aps. Rotação pela meia.","Não perca banana de graça: cada molotov vale 1 round."],
+    t:["Controle de banana com molotov + smoke é obrigatório pra B.","A vem por aps + short juntos, com smoke de CT e coffin.","Meia abre as duas opções — Kalzera lurka enquanto o time decide."],
+    exec:[
+      {n:"Execute B (banana)",s:"Smoke CT + fumaça/molly fundo. Xavasco entra 1º, Roxx troca, krock joga banana fora, Kalzera lurk meia, Jeyson flash."},
+      {n:"Execute A (aps+short)",s:"Smokes: CT, library/short. Flash de Jeyson. Xavasco por aps, Roxx graveyard, krock pit. Lurk meia do Kalzera."},
+      {n:"Fast B sem util (leitura)",s:"Quando ler banana vazia: rush 4 com pistola/SMG + 1 lurk. Surpresa e velocidade."}
+    ],
+    eco:"Eco T: 5 banana com molly+pistola ou stack meia. CT eco: agrupa B, molotov de banana e joga por trade. Salva AWP do krock.",
+    force:"Force T: banana com SMG e muita flash/molly — espaço barato. CT force: P250/UMP em ângulos de pit e banana fechada."
+  },
+  Nuke:{
+    overview:"Mapa vertical de CT. Domínio CT alto — T precisa de execute afiado. Outside, rampa e silo controlam o ritmo.",
+    roles:{
+      krock:"AWP de outside (CT) segura yard/garage. No T, pick de outside ou hold de rampa.",
+      Xavasco:"Entry no A (por hut/squeaky) ou rush B vents/ramp. Primeiro no site superior.",
+      Kalzera:"Lurk por vents pro B ou hold de heaven. Pega rotação pela escada.",
+      Roxx:"Âncora A (hut/heaven) ou B ramp. Trader no T, cola no entry de A.",
+      Jeyson:"IGL. Smokes de outside, hut, heaven. Controle de rampa/garage."
+    },
+    ct:["Domínio de outside = controle do mapa. krock de AWP segura yard.","A: âncora hut/heaven, rotação rápida por vents/ramp pro B.","B é defendido por som (vents) + rotação rápida; não deixa ramp grátis."],
+    t:["Controle outside primeiro pra ameaçar A e cortar rotação.","A: smoke hut + heaven, entra por squeaky/hut. Lurk vents do Kalzera.","B exige vents + ramp coordenado; é o execute mais difícil do mapa."],
+    exec:[
+      {n:"Execute A (outside→hut)",s:"Smokes: hut, heaven, CT. Xavasco squeaky, Roxx troca, krock outside, Kalzera vents lurk, Jeyson util."},
+      {n:"Split B (ramp+vents)",s:"2 vents + 2 ramp, lurk outside. Flash coordenada. Pega B no pincer — exige timing perfeito."},
+      {n:"Fake A → rush B",s:"Barulho no A (1-2 jogadores + util), time todo cai pra B por ramp. Engana a rotação CT."}
+    ],
+    eco:"Eco T: rush B ramp com pistola (vertical surpreende) ou stack outside. CT eco: joga som, agrupa A, vista da garage.",
+    force:"Force T: SMG por outside + flashes, espaço barato. CT force: ângulos curtos de hut/ramp com shotgun/UMP."
+  },
+  Ancient:{
+    overview:"Mapa de meio forte e sites apertados. Controle de mid (donut/cave) abre tudo. B é claustrofóbico, ótimo pra util.",
+    roles:{
+      krock:"AWP de meio (mid) ou A long. No T, pick de mid/cave. Falback por escadas.",
+      Xavasco:"Entry no A (por main) ou rush B. Primeiro no estouro de flash do site.",
+      Kalzera:"Lurk por mid/cave enquanto o time vai A, pega rotação adversária.",
+      Roxx:"Âncora B (apertado, ótimo de molly) ou A. Trader colado no T.",
+      Jeyson:"IGL. Smokes de A main, mid, B. Controle de cave/donut."
+    },
+    ct:["Mid é a chave — perdeu mid, eles te pegam por dois lados.","B é minúsculo: âncora do Roxx + molotov segura quase sozinho.","Rotação pela conexão de mid é rápida; use isso a favor."],
+    t:["Tome mid/cave pra dividir o mapa e cortar rotações.","A vem por main com smoke + flash; coordena o estouro.","B é execute pesado de util — fumaça + molly limpam os cantos apertados."],
+    exec:[
+      {n:"Execute A (main)",s:"Smokes: CT, A site, temple. Xavasco entra por main, Roxx troca, krock long, Kalzera mid lurk, Jeyson flashes."},
+      {n:"Execute B (tunnel/ramp)",s:"Smoke fundo + molly nos cantos. 4 entram, Kalzera lurk mid. Util limpa o site apertado."},
+      {n:"Mid control → split A",s:"Toma cave/donut, divide A por main + mid. Pincer clássico do Ancient."}
+    ],
+    eco:"Eco T: stack mid agressivo com pistola/Deagle ou rush B. CT eco: agrupa um site, joga por trade em ângulo curto.",
+    force:"Force T: SMG por mid + flash, ganha duelos curtos. CT force: shotgun/UMP nos cantos apertados de B e A site."
+  },
+  Anubis:{
+    overview:"Mapa de água, meio aberto e dois sites grandes. Muito espaço pra util e splits. Controle de meio/connector domina.",
+    roles:{
+      krock:"AWP de meio ou A main. No T, pick de mid/water. Re-posiciona sempre.",
+      Xavasco:"Entry no A (main) ou B (canal/water). Primeiro no estouro.",
+      Kalzera:"Lurk por meio/water enquanto o time executa, pega rotação.",
+      Roxx:"Âncora B ou A. Trader colado no T. Molly de atraso no CT.",
+      Jeyson:"IGL. Smokes de connector, A main, B. Controle de meio/water."
+    },
+    ct:["Meio e connector decidem o mapa — segure com util e AWP.","Sites são grandes: precisa de crossfire + rotação rápida.","Água (canal) é rota alternativa — não deixe grátis."],
+    t:["Tome meio pra dividir A e B e abrir splits.","A vem por main com smoke + flash; B explora canal/water.","Splits pelo connector são fortes — Kalzera lurka o flanco."],
+    exec:[
+      {n:"Execute A (main+connector)",s:"Smokes: CT, connector. Flashes do Jeyson. Xavasco main, Roxx troca, krock connector, Kalzera mid lurk."},
+      {n:"Execute B (canal/water)",s:"Smoke fundo + molly. Entra por water + B main no pincer. Lurk mid do Kalzera."},
+      {n:"Mid split",s:"Controle de meio, divide pro site mais fraco. Leitura do Jeyson decide A ou B."}
+    ],
+    eco:"Eco T: stack meio/water com pistola ou rush um site. CT eco: agrupa, joga som de água e trade.",
+    force:"Force T: SMG por meio + flash. CT force: ângulos de connector e site com shotgun/SMG."
+  },
+  Dust2:{
+    overview:"Clássico de duelos diretos. Long, mid (catwalk) e túnel são as três rotas. AWP brilha em long e mid.",
+    roles:{
+      krock:"AWP de long (CT) ou mid doors. No T, pick de long/mid. Re-posiciona.",
+      Xavasco:"Entry no A (long/short) ou rush B túnel. Primeiro no estouro.",
+      Kalzera:"Lurk por mid/short enquanto o time vai long ou B.",
+      Roxx:"Âncora B (túnel, molly forte) ou A. Trader no T.",
+      Jeyson:"IGL. Smokes de long cross, A short, mid doors, B."
+    },
+    ct:["Long é território de AWP do krock; mid doors atrasa o split.","B é segurado por molly + âncora; rotação por túnel/CT.","Controle de mid corta as rotações T."],
+    t:["Long control com smoke cross abre o A.","B vem por túnel pesado; coordena flash no estouro.","Mid (catwalk) divide A e abre o split com B/short."],
+    exec:[
+      {n:"Execute A (long)",s:"Smoke cross + flash. Xavasco entra long, Roxx troca, krock pit, Kalzera short/cat lurk, Jeyson util."},
+      {n:"Execute B (túnel)",s:"Smoke window/back + molly. 4 entram por túnel, Kalzera lurk mid. Pós-plant cruzado."},
+      {n:"A split (long+cat)",s:"Long + catwalk juntos com flash. Pincer no A. Lurk mid do Kalzera cobre rotação."}
+    ],
+    eco:"Eco T: rush B túnel com pistola ou stack long. CT eco: agrupa A, AWP eco mid, joga por trade.",
+    force:"Force T: SMG por túnel/long + flash. CT force: shotgun no túnel B, UMP em ângulos curtos."
+  },
+  Overpass:{
+    overview:"Mapa de elevação e rotas longas. A é alto (long/short), B é subterrâneo (monster/water). Controle de meio e barris liga tudo.",
+    roles:{
+      krock:"AWP de A long (CT) segura o longo. No T, pick de long ou meio. Re-posiciona.",
+      Xavasco:"Entry no A (long/short) ou B (monster/short B). Primeiro no estouro de flash.",
+      Kalzera:"Lurk por meio/connector enquanto o time vai A, ou flanco por water.",
+      Roxx:"Âncora B (monster/water, molly forte) ou A. Trader colado no T.",
+      Jeyson:"IGL. Smokes de A long, short, connector e B (monster/heaven)."
+    },
+    ct:["A long é território de AWP do krock; banana/playground atrasa com molly.","B é defendido por âncora no water + molly em monster; rotação por connector.","Controle de meio corta as rotações e os splits T."],
+    t:["A vem por long + short com smoke; controle de banana abre o site.","B vem por monster + short B; água é a rota alternativa pesada.","Meio liga os sites — Kalzera lurka o connector enquanto o time executa."],
+    exec:[
+      {n:"Execute A (long+short)",s:"Smokes: CT, heaven. Flash do Jeyson. Xavasco entra short, Roxx troca, krock long, Kalzera meio lurk."},
+      {n:"Execute B (monster)",s:"Smoke connector + molly water. 4 entram por monster, Kalzera lurk meio. Pós-plant cruzado no water."},
+      {n:"Split A (long+meio)",s:"Long + connector juntos com flash. Pincer no A. Lurk do Kalzera cobre rotação."}
+    ],
+    eco:"Eco T: rush B monster com pistola ou stack A short. CT eco: agrupa um site, joga água/long por trade.",
+    force:"Force T: SMG por monster/short + flash. CT force: shotgun no water/monster, UMP em ângulos curtos."
+  }
+};
+
+/* ---- ARSENAL DE TÁTICAS: 30 por mapa, coordenadas entre os 5 ---- */
+const TACTICS = {
+"Mirage":[
+ {"n":1,"name":"Default Pesado Mid","side":"T","type":"full","round":"Gun round, leitura inicial","play":"Jeyson abre top-mid com smoke de window enquanto krock cola atrás dele pra contestar o AWP CT no top-mid e segurar o duelo de sniper. Kalzera desce pra short/conector solo pra colher informação e procurar pick no catwalk, Xavasco fica em ramp pronto pra forçar A e Roxx segura sandwich esperando call. Jeyson lê pelo som e decide o site após o primeiro contato."},
+ {"n":2,"name":"Execute A pela Palette","side":"T","type":"full","round":"Full buy, controle estabelecido","play":"Jeyson joga smoke de CT e flash sobre o stairs enquanto Xavasco fura o A main pela palette logo após a flash pop. krock segura ramp/top-mid travando rotação pelo meio, Kalzera entra pelo ramp colando no Xavasco pra trade imediato e Roxx vem por último de ramp segurando o jungle/tetto. Plant no padrão palette com Jeyson cobrindo CT com a smoke ativa."},
+ {"n":3,"name":"Split A Ramp + Palette","side":"T","type":"full","round":"Full buy contra setup CT padrão","play":"Xavasco e Roxx vão por A ramp com flash do Roxx por cima do firebox, enquanto Kalzera e Jeyson empurram palette pelo A main com smoke de jungle. krock fica em top-mid de AWP segurando rotação e contestando window. Os dois lados batem juntos no call do Jeyson, pegando o defensor de A em crossfire entre ramp e palette."},
+ {"n":4,"name":"Execute B pelo Apartamento","side":"T","type":"full","round":"Full buy, foco no site B","play":"Jeyson smoka o CT de B e a janela do market enquanto Xavasco sobe apt e abre o site pelo bench logo após flash do Jeyson por cima. Roxx cola atrás do Xavasco pra trade na hora e Kalzera empurra short/mid pra pressionar e cortar rotação por cima. krock fica em mid segurando o conector e o catwalk pra impedir vinda CT, vindo de B só no pós-plant."},
+ {"n":5,"name":"Rush B por Short e Apt","side":"T","type":"force","round":"Force-buy ou anti-eco rápido","play":"Time todo converge em B: Xavasco lidera pelo apt com Roxx colado pra trade, enquanto Kalzera e Jeyson vêm rápido pelo short/conector com flashes cegando o CT e o market. krock entra por último por apt segurando a saída do conector pós-entrada. A ideia é overwhelm de 5 antes da rotação CT chegar, plant rápido no default de B."},
+ {"n":6,"name":"Fake A vai B","side":"T","type":"full","round":"Full buy contra CT que rotaciona rápido","play":"Kalzera e Xavasco fazem barulho em A ramp jogando granadas e dando tiros pra puxar rotação, enquanto krock atira no top-mid simulando push de meio. Quando Jeyson lê a rotação saindo do B, ele chama o flip e todos correm pra B pelo mid/short com Roxx liderando o apt. Plant rápido em B com o site limpo pela rotação induzida."},
+ {"n":7,"name":"Fake B vai A","side":"T","type":"full","round":"Full buy, manipulação de rotação","play":"Roxx e Kalzera spammam o apt e jogam molotov no bench fazendo cara de execute B, enquanto Jeyson grita callouts falsos. Assim que o CT comita pra B, krock segura mid pra travar a volta e o time reagrupa rápido pra A main, com Xavasco furando palette atrás de flash do Jeyson. Roxx larga o fake e corre pra colar no Xavasco pro trade no site A."},
+ {"n":8,"name":"Controle de Window + Top-Mid","side":"T","type":"full","round":"Default lento, mapa de controle","play":"Jeyson smoka window de baixo e top-mid pra cegar o AWP CT, enquanto krock toma o top-mid de AWP e segura o conector. Kalzera flanqueia por baixo pra catwalk/short procurando pick no boost de window e Xavasco e Roxx ficam em ramp prontos pra explodir A quando o meio cair. Com o mid dominado, Jeyson decide split A ou push conector pra B."},
+ {"n":9,"name":"Double AWP Mid Control","side":"T","type":"full","round":"Eco quebrado adversário ou economia alta","play":"krock segura top-mid de AWP e um segundo AWP nas mãos do Roxx fica no short/jungle cobrindo o catwalk e o conector pra dominar o meio inteiro. Jeyson dá as smokes de window e CT pra abrir os ângulos, enquanto Xavasco e Kalzera ameaçam A ramp. Com mid travado por dois snipers, o time abre conector pra B ou explode A com vantagem numérica de informação."},
+ {"n":10,"name":"Contact Play A sem Smoke","side":"T","type":"full","round":"Anti-utility read / surpresa","play":"Sem smokes, Xavasco bate A main direto na corrida com Roxx colado, contando com agressão pura e flash rápida do Jeyson por cima da palette. Kalzera entra simultâneo pelo ramp pegando o jungle de surpresa e krock segura top-mid travando rotação. A jogada explora um CT acostumado a esperar smokes, pegando ângulos abertos no contato seco."},
+ {"n":11,"name":"Lurk Kalzera Solo B","side":"T","type":"full","round":"Default com pressão A","play":"Os quatro (krock, Xavasco, Roxx, Jeyson) fazem barulho e pressão lenta em A ramp e palette pra puxar atenção, enquanto Kalzera lurka sozinho pelo apt/short estilo fer 2017 esperando a rotação CT. Quando os CTs saem de B pra A, Kalzera pune pelas costas e abre B sozinho, chamando o time pra reagrupar e plantar. krock segura mid pra cobrir a vinda do reforço CT."},
+ {"n":12,"name":"Split A Conector + Main","side":"T","type":"full","round":"Full buy com mid tomado","play":"Jeyson e krock tomam mid e abrem o conector com smoke de jungle e flash, mandando Kalzera invadir A pelo conector/jungle por cima. Ao mesmo tempo Xavasco e Roxx furam A main pela palette com flash, pegando o anchor de A em crossfire entre jungle e palette. Jeyson smoka CT pra fechar a rotação e o plant sai no padrão tetto."},
+ {"n":13,"name":"Rush A Ramp Total","side":"T","type":"force","round":"Force-buy / quebra de economia","play":"Time inteiro vai por A ramp na corrida: Xavasco lidera com flash do Jeyson por cima do firebox, Roxx colado pra trade e Kalzera logo atrás pra punir reposicionamento. krock entra por último cobrindo jungle e tetto com o AWP no agressivo. Overwhelm rápido contra anchor solo de A antes da rotação chegar pelo CT."},
+ {"n":14,"name":"Pistol T Rush B Apt","side":"T","type":"pistol","round":"Pistol round do lado T","play":"Jeyson e Roxx sobem apt com flashes coordenadas enquanto Xavasco lidera o bench na entrada e Kalzera vem por short pra pegar o market em crossfire. krock fica em mid segurando o conector com a pistola pra impedir rotação CT precoce. Plant rápido no default B com cinco caras vivos no padrão de execute de pistol."},
+ {"n":15,"name":"Pistol T Split Mid","side":"T","type":"pistol","round":"Pistol round, controle de meio","play":"krock e Jeyson tomam top-mid agressivo com flash pra pegar o duelo de pistol no mid, enquanto Kalzera empurra short pra pegar catwalk. Xavasco e Roxx esperam o som e batem A main quando o mid cair. Com mid ganho, abre conector pra B ou explode A com vantagem; Jeyson chama o lado baseado no primeiro frag."},
+ {"n":16,"name":"Eco Stack Apt","side":"T","type":"eco","round":"Eco round, save de utilidade","play":"Time agrupa pistola+nades e empilha no apt: Xavasco e Roxx furam o bench juntos no contato enquanto Kalzera e Jeyson vêm logo atrás pro foco concentrado de 5 num ponto só. krock fica de canto no conector pra trade e flanco. A ideia é forçar duelos de pistola num espaço fechado onde o stuff CT vale menos, mirando 2-3 kills pra roubar economia."},
+ {"n":17,"name":"Force-Buy Mid to B","side":"T","type":"force","round":"Force após perder pistol","play":"Com SMGs e armadura leve, krock e Jeyson tomam mid rápido com flash de window, enquanto Kalzera invade short/catwalk agressivo. Xavasco e Roxx batem B pelo apt simultâneo, criando split pelo conector e apt. Aproveita o spray barato das SMGs em ângulos fechados de B pro foco de trade rápido."},
+ {"n":18,"name":"Default Lento com Lurk Duplo","side":"T","type":"full","round":"Round de leitura, economia confortável","play":"krock e Jeyson seguram mid passivo coletando info de window e top-mid enquanto Xavasco e Roxx fazem presença leve em A ramp. Kalzera lurka pelo apt/short estilo fer monitorando rotação e flanco. Jeyson espera o timer (meio do round) e só então chama A ou B baseado em onde a info mostra menos CTs, executando com a utilidade economizada."},
+ {"n":19,"name":"Anchor Roxx no A","side":"CT","type":"full","round":"Defesa padrão 1-3-1","play":"Roxx ancora A sozinho segurando o site pelo tetto/jungle ganhando tempo, com molotov de ramp e granadas pré-jogadas pra atrasar entry. krock fica em window/top-mid de AWP segurando o meio, Jeyson em conector pra rotacionar rápido e dar info. Xavasco joga short agressivo pra pick e Kalzera flutua CT spawn pra rotação ou re-agressão; Roxx segura até o trade chegar."},
+ {"n":20,"name":"Stack B Pesado","side":"CT","type":"full","round":"Read de tendência B / anti-execute","play":"Jeyson e Roxx stackam B no market e bench com molotovs e smokes pré-posicionadas pra travar o apt, enquanto Xavasco joga short pra cortar o conector. krock segura window de AWP cobrindo mid e Kalzera fica em CT pra rotação rápida. Defesa pesada de 3-4 caras em B esperando o execute pelo apt e o conector simultâneo."},
+ {"n":21,"name":"Agressão Mid CT","side":"CT","type":"full","round":"Pressão de informação inicial","play":"krock empurra top-mid de AWP pra contestar o controle de meio T com Jeyson dando flash de window por baixo, enquanto Xavasco sobe catwalk/short agressivo pra pegar pick no T que desce. Kalzera flanqueia por mid baixo procurando duelo e Roxx segura A sozinho cobrindo a possível rotação. Se krock pegar o pick de AWP, o time joga o resto do round em vantagem de info."},
+ {"n":22,"name":"Retake A Coordenado","side":"CT","type":"full","round":"Pós-plant, recuperar A","play":"Após perda de A, Jeyson joga smoke pra dividir o site e flash pra cegar o pós-plant enquanto Xavasco entra primeiro pelo jungle/conector. Roxx vem do CT colado pra trade no Xavasco e Kalzera flanqueia por ramp pra pegar os Ts por trás. krock segura de longe pelo CT/stairs cobrindo o defuse com o AWP e punindo quem aparece no palette."},
+ {"n":23,"name":"Retake B pelo Conector","side":"CT","type":"full","round":"Pós-plant, recuperar B","play":"Jeyson smoka o apt e joga flash de conector enquanto Xavasco e Roxx entram juntos por market/conector pro foco de trade. Kalzera flanqueia pelo short pra pegar o pós-plant T por trás e krock segura o conector de AWP impedindo reforço T. Entrada coordenada no call do Jeyson contando os caras vivos antes de comitar o retake."},
+ {"n":24,"name":"Double AWP Defesa Mid/A","side":"CT","type":"full","round":"Economia alta, controle de longa","play":"krock segura window de AWP travando mid e Roxx pega um segundo AWP em A jungle/tetto cobrindo o palette de longe. Jeyson fica conector pra info e rotação, Xavasco short pra pick agressivo e Kalzera CT pra reforço. Dois snipers fecham as longas de A e mid, forçando o T a jogar contato curto onde o resto do time troca."},
+ {"n":25,"name":"Anti-Eco Agressivo","side":"CT","type":"anti","round":"Adversário em eco/save","play":"Time avança junto pra negar espaço: Xavasco e krock empurram mid/window pra pegar os Ts antes que cheguem perto, enquanto Kalzera e Roxx avançam A ramp pra surpreender quem força pistola. Jeyson segura conector cobrindo rotação e dando info. Joga-se espalhado e em distância média pra evitar o foco de pistola, mirando matar antes do contato curto."},
+ {"n":26,"name":"Stack A Surpresa","side":"CT","type":"full","round":"Read de A / mind-game","play":"Roxx e Kalzera stackam A escondidos no jungle e no boost de palette/tetto, enquanto Xavasco segura ramp agressivo pra primeiro contato. krock fica window cobrindo mid e Jeyson conector pra rotação tardia. A defesa pesada de A pune o execute pela palette com crossfire de jungle e tetto que o T não espera."},
+ {"n":27,"name":"Pistol CT Default 1-2-2","side":"CT","type":"pistol","round":"Pistol round do lado CT","play":"krock fica window com a pistola segurando mid passivo, Jeyson conector pra info e flash rápida. Roxx ancora A no tetto com Xavasco em short/catwalk pra pick agressivo de mid, e Kalzera segura B no market sozinho com molotov pré-jogado. Defesa espalhada de pistol priorizando trade e info, rotacionando no primeiro contato sólido."},
+ {"n":28,"name":"Eco CT Stack 5 B","side":"CT","type":"eco","round":"Eco/save CT, força um site","play":"Sem armadura forte, o time inteiro empilha B esperando o execute: Xavasco e Roxx no bench/market pro contato curto, Kalzera no conector pra pegar de surpresa e Jeyson com molotov de apt pra atrasar. krock fica de pistola no ângulo do market pro trade. Aposta tudo num site só pra forçar duelos de pistola favoráveis e tentar roubar o round."},
+ {"n":29,"name":"Save Coordenado com Info","side":"CT","type":"eco","round":"Round perdido, preservar armas","play":"Com o round perdido numericamente, Jeyson chama o save e o time recua junto: krock guarda o AWP recuando pelo CT/stairs, enquanto Roxx e Xavasco coletam info de quantos Ts vivos sem comitar duelo. Kalzera tenta um lurk de save pra pegar um T desavisado com baixo risco e Jeyson controla pra ninguém morrer à toa. Prioridade total em preservar AWP e rifles pro próximo round."},
+ {"n":30,"name":"Pós-Plant A com AWP Longa","side":"T","type":"full","round":"Pós-plant após execute A","play":"Com a bomba plantada no tetto/palette, krock se reposiciona em ramp ou A main de AWP segurando a longa contra o retake CT vindo do jungle. Xavasco e Roxx seguram crossfire entre jungle e tetto pro trade e Kalzera lurka pelo short/conector pra pegar a rotação CT por trás. Jeyson usa as últimas smokes/flashes pra atrasar o retake e cobrir o defuse, jogando o relógio a favor."}
+],
+"Inferno":[
+ {"n":1,"name":"Default Padrão","side":"T","type":"full","round":"abertura de meio de pistola/rounds neutros","play":"Jeyson abre com smoke de CT pela banana e posiciona o time pra colher info; Xavasco toma o car com flash própria enquanto Roxx cola atrás dele segurando trade. krock fica em long mid de AWP segurando o duelo com o pit/short, e Kalzera desce pra second mid testando o boiler/apartamentos buscando o lurk de flanco. Conforme a info chega, Jeyson decide A ou B no relógio dos 1:00."},
+ {"n":2,"name":"Controle Total de Banana","side":"T","type":"full","round":"buy round, querer pressionar B cedo","play":"Jeyson joga molotov no car/sandbags pra limpar o pré-aim de CT e Xavasco avança colado na parede esquerda da banana com flash por cima. Roxx entra logo atrás como trader imediato, enquanto Kalzera segura o flanco vindo de mid pra punir rotação de CT que tenta colar. krock fica no fundo da banana de AWP segurando logs/CT caso venha agressão, dando o recuo seguro."},
+ {"n":3,"name":"Execute B pelo Sandbags","side":"T","type":"full","round":"buy round com controle de banana garantido","play":"Com banana tomada, Jeyson smoke CT e smoke fundo/coffin, e joga molotov no canto do site. Xavasco entra primeiro pelo car limpando sandbags com flash de Roxx, que entra colado pra trade. krock segura banana de costas anti-rotação e Kalzera vem de mid forçando second mid pra cortar o reforço de CT, fechando o site num pinça."},
+ {"n":4,"name":"Rush Banana Rápido","side":"T","type":"force","round":"force-buy ou anti-eco, surpreender","play":"Jeyson e Roxx jogam molotovs duplos no car/sandbags pra empurrar o anchor antes dele se firmar e todo mundo corre banana junto. Xavasco lidera a entrada com flash, Roxx trade imediato, e Kalzera entra terceiro cobrindo o fundo/coffin. krock entra por último de AWP pra segurar a rotação CT no pós-plant; planta rápido no default."},
+ {"n":5,"name":"Split A por Aps e Long","side":"T","type":"full","round":"buy round, dividir defesa do A","play":"Jeyson e krock pressionam long: krock segura a AWP no long doors enquanto Jeyson smoke o long pra cruzar. Xavasco, Roxx e Kalzera sobem apartamentos (aps), com Xavasco entrando primeiro pela balcony com flash de Jeyson. O timing é casado: quando os aps floppam pro site, krock entra por long cruzando o fogo, pegando o anchor de pit num crossfire."},
+ {"n":6,"name":"Controle de Meia (Mid)","side":"T","type":"full","round":"neutro, abrir o mapa pelo centro","play":"Jeyson smoke short pra cegar o CT que segura mid e Xavasco com Roxx tomam o controle de mid empurrando second mid. krock fica de AWP no fundo de mid segurando o duelo com quem peeka de short ou arch. Kalzera usa o controle pra vazar boiler/aps de lurk solo, abrindo a opção de split pro A ou flanco pelo B."},
+ {"n":7,"name":"Execute A por Short","side":"T","type":"full","round":"buy, depois de ganhar mid","play":"Com mid controlado, Jeyson smoke pit e smoke o arch/library pra isolar o site. Xavasco joga flash por cima do short e entra primeiro, Roxx colado trade. krock segura second mid de AWP anti-flanco e Kalzera entra pelo short fechando, ou flanqueia por long pra pegar o CT que recua. Pós-plant cruzado entre short e quad."},
+ {"n":8,"name":"Fake B vai A","side":"T","type":"full","round":"buy, contra CT que rota rápido pro barulho","play":"Kalzera e Roxx fazem barulho na banana: jogam molotov no car, soltam tiros e uma smoke pra simular execute, puxando rotação CT. Enquanto isso, Jeyson, Xavasco e krock executam o A real por long/aps com smokes de pit e CT. Xavasco entra primeiro, krock cruza long, e Kalzera/Roxx rotacionam pelo mid pra dar o reforço e o crossfire no retake CT."},
+ {"n":9,"name":"Fake A vai B","side":"T","type":"full","round":"buy, depois de mostrar A várias vezes","play":"krock e Jeyson fazem barulho em long/aps com flash e AWP shots pra fixar os CTs no A. Xavasco, Roxx e Kalzera se reagrupam escondidos e batem banana rápido com molotov no car e flash. Xavasco fura, Roxx trade, Kalzera fundo; krock e Jeyson rotacionam por mid pra dar o reforço e o crossfire no retake."},
+ {"n":10,"name":"Contact Play no B (sem smoke)","side":"T","type":"force","round":"force/anti-eco, economizar utilidade","play":"O time empilha na banana e entra no contato puro: Xavasco lidera com flash, Roxx colado pra trade instantâneo e Kalzera terceiro homem. Jeyson guarda só um molotov pro car caso tenha anchor parado e krock fecha a fila segurando a banana atrás anti-rotação. Velocidade e trade kill ganham o site antes do CT reagir."},
+ {"n":11,"name":"Lurk de Mid do Kalzera","side":"T","type":"full","round":"neutro/buy, explorar flanco solo","play":"O time aperta a banana com Xavasco, Roxx e Jeyson fazendo barulho e utilidade pra prender a atenção CT no B. krock segura o duelo de AWP pra não deixar mid livre. Kalzera vaza solo por second mid/boiler estilo fer, esperando a rotação CT pro B pra apunhalar pelas costas em mid ou flanquear o A vazio, criando o homem a mais."},
+ {"n":12,"name":"AWP de Banana Agressiva","side":"T","type":"full","round":"neutro, ganhar pick cedo na banana","play":"Jeyson dá uma flash pop por cima da banana e krock peeka agressivo de AWP buscando o pick no CT que segura car/sandbags. Roxx cola atrás de krock pra trade caso ele caia e Xavasco segura o pré-aim de logs. Se krock pega o frag, Kalzera explode o flanco por mid e o time converte o 5v4 num execute B imediato."},
+ {"n":13,"name":"Double Molotov no Car","side":"T","type":"full","round":"buy, quebrar anchor firme no B","play":"Jeyson e Roxx soltam molotovs duplos sincronizados no car e sandbags pra forçar o anchor a largar a posição padrão. Xavasco aproveita o espaço e fura colado na parede com flash, Roxx entra logo atrás pra trade. krock segura banana fundo anti-rotação e Kalzera corta o reforço por mid; planta no default longe do fogo residual."},
+ {"n":14,"name":"Slow Default A Tardio","side":"T","type":"full","round":"buy, jogar o relógio contra CT econômico","play":"Time toma mid e aps devagar, Jeyson controlando smokes conforme a info, sem comprometer entrada cedo. krock ancora mid de AWP, Kalzera lurka boiler vigiando flanco. Perto dos 0:35, Jeyson chama o execute A por short+aps: Xavasco fura, Roxx trade, krock cruza, forçando o CT a abrir pra retake com pouco tempo."},
+ {"n":15,"name":"Split A: Long + Aps Sincronizado","side":"T","type":"full","round":"buy, esmagar o A em dois ângulos","play":"krock e Kalzera vão long com smoke de Jeyson pra cruzar long doors, enquanto Xavasco, Roxx e Jeyson sobem aps. No countdown de Jeyson, os aps floppam balcony com flash e long entra junto: Xavasco fura por aps, Roxx trade, krock segura long de AWP pegando o pit no crossfire. Kalzera limpa graveyard/library."},
+ {"n":16,"name":"Pistol T: Rush B com Stuff","side":"T","type":"pistol","round":"pistol round do lado T","play":"Jeyson joga molotov no car e smoke CT, e o time empilha banana. Xavasco fura primeiro com flash, Roxx trade colado, Kalzera terceiro pelo fundo/coffin. krock entra cobrindo a banana atrás de rotação e ajuda no pós-plant; cinco homens no B esmagam o anchor de pistola antes do reforço chegar pela meia."},
+ {"n":17,"name":"Pistol T: Mid Control + Pick","side":"T","type":"pistol","round":"pistol alternativo, jogo por info","play":"Xavasco e Roxx tomam mid com flash pra abrir o duelo de short, Jeyson smoke pra cortar arch. krock pega o pick de pistola no mid agressivo e Kalzera vaza second mid de lurk. Com vantagem numérica, o time decide split A por short ou flanco B conforme quem caiu, jogando pra trade kill e plant tranquilo."},
+ {"n":18,"name":"Eco Stack B (5 na banana)","side":"T","type":"eco","round":"eco, tentar roubar round","play":"Time todo desce banana junto no contato com pistolas, sem gastar nade além de uma flash do Jeyson. Xavasco e Roxx vão na frente pro trade duplo, Kalzera e krock seguram os flancos e cobrem rotação. A ideia é o swarm: cinco corpos rápidos no B pegam o anchor desprevenido e convertem armas pro próximo round."},
+ {"n":19,"name":"Force A por Long Apertado","side":"T","type":"force","round":"force-buy contra CT possivelmente light","play":"Jeyson smoke pit e long pra cruzar, Xavasco fura long agressivo com flash de Roxx por cima. krock segura mid anti-flanco com a pistola/SMG e cobre a retomada. Kalzera lurka aps pra pegar o CT que rota de long pelo balcony; trade kill e plant rápido no quad com pós-plant cruzado."},
+ {"n":20,"name":"Save Coordenado (Eco Tático)","side":"T","type":"eco","round":"perdendo homens, preservar AWP","play":"Ao perceber round perdido, Jeyson chama o save e todo mundo recua junto pelo mid/banana sem dar trade barato. krock prioriza salvar a AWP recuando primeiro de spawn, Roxx e Xavasco cobrem o recuo com tiros de negação. Kalzera, se isolado, busca um frag de flanco oportunista mas sem morrer; objetivo é manter armas pro próximo."},
+ {"n":21,"name":"Anti-Eco: Spread Defensivo","side":"T","type":"anti","round":"CT em eco esperado","play":"O time espalha pra não morrer agrupado pra granadas/rush de eco: Xavasco segura car de longe, Roxx cobre mid, krock fica recuado de AWP em ângulo seguro. Jeyson controla utilidade pra negar o rush e Kalzera flanqueia largo pra pegar o eco que tenta agrupar. Joga distância, evita faca, e converte o 5v5 com calma."},
+ {"n":22,"name":"Banana → Reflanco Mid","side":"T","type":"full","round":"buy, manipular rotação CT","play":"Xavasco, Roxx e Jeyson apertam banana com molotov e flash forçando o CT a comprometer no B. Quando o anchor pede rotação, Kalzera e krock que estavam segurando mid invadem second mid pra pegar o rotacionador no flanco. O time então decide fechar B com homem a mais ou virar split A pelo mid aberto."},
+ {"n":23,"name":"Defesa Padrão 2-1-2","side":"CT","type":"full","round":"setup default de buy CT","play":"Roxx ancora o B sozinho no car/sandbags com molotov e granadas pra segurar banana e ganhar tempo. krock segura mid de AWP no choke vigiando second mid/short com Jeyson dando smoke de apoio. Xavasco e Kalzera seguram o A (short e long/pit), com Kalzera pronto pra agressão de short. Rotações chamadas pelo Jeyson no som."},
+ {"n":24,"name":"Stack B (4 homens)","side":"CT","type":"anti","round":"leitura de rush B / anti-eco","play":"Jeyson chama stack no B: Roxx no car, Xavasco em sandbags, Kalzera no fundo/coffin e Jeyson em CT pra rotação curta. krock segura o A sozinho de AWP recuado em long/quad só pra ganhar tempo. Molotovs e flashes seguram a banana; o time afoga o execute T e depois rota pro A se for fake."},
+ {"n":25,"name":"Agressão de Banana (Push CT)","side":"CT","type":"full","round":"round neutro, roubar espaço no B","play":"Roxx e Kalzera empurram banana cedo com flash de Jeyson buscando pick no T que tenta tomar controle. krock fica de AWP no topo da banana/CT pra trade e segurar o recuo seguro caso falhe. Se pegam o frag, recuam de volta pro setup; a ideia é atrasar o controle T e gerar incerteza, não overcommit."},
+ {"n":26,"name":"AWP de Mid Passiva","side":"CT","type":"full","round":"buy, segurar centro com AWP","play":"krock segura mid de AWP recuado vigiando o duelo de second mid e short, com Jeyson dando smoke one-way/apoio pra cobrir o reposicionamento. Roxx ancora B e Xavasco/Kalzera no A. Se krock pega pick em mid, Kalzera agride short pra fechar o flanco; se pressionam mid pesado, krock recua e o time reagrupa pra retake."},
+ {"n":27,"name":"Retake B Coordenado","side":"CT","type":"full","round":"B plantado, retomada com util","play":"Jeyson coordena o retake: smoke pro fundo/coffin e flashes pop pra cegar quem segura o pós-plant. Xavasco entra primeiro pelo CT limpando, Roxx trade colado vindo de car. Kalzera flanqueia por mid/second mid pra pegar o pós-plant pelas costas e krock segura banana de AWP cortando reforço T. Trade kills e clear cruzado pra defusar."},
+ {"n":28,"name":"Retake A Coordenado","side":"CT","type":"full","round":"A plantado, retomada com util","play":"Jeyson smoke pra dividir o site (pit ou quad) e solta flashes; Xavasco entra de short primeiro, Roxx trade. krock segura long de AWP pra negar reforço e pegar quem joga pit, Kalzera flanqueia por aps/balcony pra pinçar o pós-plant. Time clereia em crossfire e prioriza o tempo de defuse com fake/real."},
+ {"n":29,"name":"Pistol CT: Stack Banana + Mid","side":"CT","type":"pistol","round":"pistol round do lado CT","play":"Roxx e Kalzera seguram banana com molotov e flash pra atrasar o rush T de pistola e pegar trades fáceis no choke. krock fica de pistola em mid agressivo buscando o pick de second mid e Jeyson cobre rotação de CT. Xavasco segura o A sozinho recuado; o time joga pra ace economy negando o B barato e rotacionando no som."},
+ {"n":30,"name":"Anti-Eco CT: Spread + Util","side":"CT","type":"anti","round":"T em eco, evitar swarm","play":"Jeyson manda o time espalhar e jogar de longe pra não tomar swarm de faca/pistola: Roxx joga molotov preventivo na banana, Xavasco segura short de longe. krock fica de AWP em ângulo recuado de mid/A pra picks seguros e Kalzera cobre flanco largo. Todos evitam ângulos próximos, soltam util cedo e trocam tudo no trade pra zerar o eco."}
+],
+"Nuke":[
+ {"n":1,"name":"Outside Control padrão","side":"T","type":"full","round":"Início de round full buy","play":"Jeyson abre smoke de heaven e flash por cima do outside enquanto Xavasco corre pra ganhar a posição de yard e trade dos CTs. krock encosta na quina de outside segurando o ângulo de heaven/silo com a AWP pra punir peek de quem rotaciona. Roxx cola atrás de Xavasco pra trocar morte na hora e Kalzera já vaza pelo lobby/secret abrindo flanco solo pra cair nas costas de quem segura outside."},
+ {"n":2,"name":"Execute A por Squeaky","side":"T","type":"full","round":"Full buy com outside ganho","play":"Depois de dominar o outside, Jeyson joga smoke de heaven e CT spawn enquanto Xavasco abre a porta squeaky e fura o A primeiro com flash pop do Roxx. krock fica de yard segurando rotação por main/hut e re-posiciona pra heaven assim que o site cai. Kalzera entra atrasado por squeaky punindo quem volta de heaven, garantindo o pós-plant 5x situação limpa."},
+ {"n":3,"name":"Execute A por Hut/Heaven","side":"T","type":"full","round":"Full buy, controle de heaven","play":"Jeyson smoka trophy e CT enquanto Xavasco e Roxx tomam heaven pelo hut, descendo de cima pro site A com flash. krock segura o outside/yard impedindo retake por main. Kalzera lurka secret/lobby pra cortar quem tenta rotacionar do B por vents, e Roxx fica colado pra trocar qualquer troca do Xavasco na queda do site."},
+ {"n":4,"name":"Execute A por A Main","side":"T","type":"full","round":"Full buy clássico","play":"Jeyson manda smoke de heaven, trophy e CT, com flash por cima pra cegar o anchor. Xavasco fura por A main agressivo atrás da utilidade, Roxx colado tradeando. krock segura main atrás deles pra punir reforço de hut/ramp, e Kalzera vaza por outside/secret pra fechar o flanco e impedir rotação rápida do B."},
+ {"n":5,"name":"Split A Main + Heaven","side":"T","type":"full","round":"Full buy com 5 vivos","play":"Jeyson divide o time: Xavasco e Roxx pressionam A main com smoke de CT, enquanto krock e Kalzera tomam heaven pelo hut. No timing da smoke, Jeyson flasha e os dois flancos entram juntos pegando o anchor no crossfire. krock troca o AWP por posição segura no pós-plant e Kalzera limpa hut/rafters."},
+ {"n":6,"name":"Execute B por Ramp","side":"T","type":"full","round":"Full buy lado B","play":"Jeyson smoka heaven (b) e dutos pra cortar visão, Xavasco fura ramp atrás de flash do Roxx. krock segura o fundo da ramp/garage punindo quem desce de rotação. Kalzera vaza por outside pra silo/garage abrindo flanco no anchor do B, e Roxx entra colado pra trocar Xavasco na queda do site B."},
+ {"n":7,"name":"Execute B por Vents","side":"T","type":"full","round":"Full buy, controle de outside","play":"Após ganhar outside, Kalzera e Xavasco descem pelos vents/dutos direto no B com flash do Jeyson, pegando o anchor de costas. krock segura garage/silo no outside impedindo reforço por ramp. Roxx desce junto pelos vents tradeando o Xavasco, e Jeyson smoka heaven do B pra fechar a queda do site."},
+ {"n":8,"name":"Split B Ramp + Vents","side":"T","type":"full","round":"Full buy coordenado","play":"Jeyson divide: Xavasco e Roxx pressionam ramp com smoke e flash, enquanto Kalzera e krock descem por vents simultaneamente. No mesmo timing os dois flancos esmagam o anchor de B em crossfire. krock posiciona AWP em garage no pós-plant e Roxx fica de duto pra segurar retake por heaven."},
+ {"n":9,"name":"Fake A → B rápido","side":"T","type":"full","round":"Full buy, leitura de stack","play":"Jeyson manda Xavasco e Roxx fazerem barulho em A main jogando smoke e flash falsa pra puxar rotação CT. krock dá um tiro de yard pra vender o fake. No call, todos giram rápido pro B: Kalzera já estava lurkando outside e abre o silo, Xavasco fura ramp e Roxx troca, enquanto krock segura a rotação que volta."},
+ {"n":10,"name":"Fake B → A","side":"T","type":"full","round":"Full buy, contra time que rotaciona rápido","play":"Kalzera e Roxx fazem ruído em ramp/vents com utility pra simular execute B, enquanto Jeyson grita o fake. Assim que a rotação CT desce, o time vira: Xavasco fura A main com flash do Jeyson, krock cobre yard e Kalzera corre de volta por outside pra entrar no A pelo flanco. Roxx é o último a sair do B tradeando."},
+ {"n":11,"name":"Rush Ramp","side":"T","type":"force","round":"Force-buy ou pegar CT desprevenido","play":"Sem perder tempo com utility, Xavasco lidera o rush por ramp com flash do Roxx logo atrás. Kalzera entra em sequência espalhando o duelo, e Jeyson joga a única smoke em heaven pra cegar reforço. krock fica um pouco atrás segurando o trade longo e punindo quem desce de garage tarde demais."},
+ {"n":12,"name":"Rush A Main Surpresa","side":"T","type":"force","round":"Force-buy pós-perda","play":"Jeyson chama rush total por A main: Xavasco abre com flash, Roxx e Kalzera logo atrás spammando, krock com AWP segurando o ângulo aberto de hut. A ideia é pegar o anchor sozinho antes da rotação. Kalzera segue batido pra heaven limpando o reforço que desce, e Jeyson planta enquanto krock vira pro outside."},
+ {"n":13,"name":"Pistol T Split B","side":"T","type":"pistol","round":"Pistol round (T)","play":"Jeyson compra duas smokes: uma pra heaven do B e outra pra dutos. Xavasco fura ramp com flash do Roxx, enquanto Kalzera desce vents pelo flanco. krock pega Deagle e segura outside/garage pra cortar reforço. Coordenam o crossfire no anchor e Jeyson planta default com Roxx tradeando."},
+ {"n":14,"name":"Eco Stack A Main","side":"T","type":"eco","round":"Eco, manter junto","play":"Time inteiro agrupa silencioso em A main pra um rush de pistola/faca surpresa. Xavasco e Kalzera abrem em par espalhando o duelo de perto, Roxx e Jeyson colam tradeando cada troca. krock fica no fundo com a pistola mais cara segurando o spam de quem foge. Objetivo é matar e pegar armas, não plantar."},
+ {"n":15,"name":"Eco Flood Outside","side":"T","type":"eco","round":"Eco econômico","play":"Todos descem juntos pelo outside em flood pra contestar e ganhar info, com Kalzera e Xavasco na frente. Jeyson queima a smoke de heaven pra cobrir a travessia. Se pegarem pick fácil de quem segura outside, krock recolhe a arma e seguram A; se não, salvam pistolas recuando por lobby."},
+ {"n":16,"name":"Force-buy Split A","side":"T","type":"force","round":"Force pós-eco","play":"Com SMGs e armadura leve, Jeyson força split: Xavasco fura A main, Kalzera e krock tomam heaven pelo hut. Roxx cola no Xavasco pra trade imediato. Jeyson gasta as poucas flashes no timing da entrada dupla e o crossfire no anchor compensa a falta de utility plena."},
+ {"n":17,"name":"AWP Outside Agressivo","side":"T","type":"full","round":"Full buy, abrir espaço de AWP","play":"krock toma a quina de outside agressivo pra pegar pick de heaven/silo logo no começo, com Jeyson dando flash de apoio por cima. Xavasco e Roxx posicionam em yard prontos pra explodir o A main assim que krock abrir a vantagem numérica. Kalzera lurka secret pra avisar rotação e punir flanco enquanto a AWP domina."},
+ {"n":18,"name":"Lurk Secret do Kalzera","side":"T","type":"full","round":"Full buy, punir rotação","play":"Enquanto o time executa A barulhento (Xavasco, Roxx e Jeyson com utility por main/heaven), Kalzera some solo pelo secret/lobby esperando a rotação CT do B passar. Ele cai nas costas de quem gira e abre vantagem numérica. krock segura yard pra trade longo, e o time fecha o site com o anchor já isolado."},
+ {"n":19,"name":"Mid-round B tardio","side":"T","type":"full","round":"Full buy, jogo lento","play":"Time toma outside completo e segura, queimando o relógio enquanto Jeyson lê as rotações pela info do Kalzera no secret. No timing certo, descem o B por garage/vents com smoke de heaven. Xavasco fura, Roxx troca, krock segura silo e Kalzera fecha o flanco por dutos pro pós-plant tranquilo."},
+ {"n":20,"name":"Default espalhado","side":"T","type":"full","round":"Full buy sem call fixo","play":"O time se espalha em mapa pra colher info: krock em outside, Kalzera em secret, Xavasco e Roxx em A main, Jeyson de lobby. Conforme aparecer o lado fraco, Jeyson converte rápido a info em execute, jogando as smokes pro lado escolhido e Xavasco furando com Roxx colado no trade."},
+ {"n":21,"name":"Stack A Heaven/Hut","side":"CT","type":"full","round":"Defesa, leitura de A","play":"Roxx ancora o A sozinho de hut/rafters segurando ângulos e ganhando tempo. krock fica de heaven com AWP cobrindo A main e o cross com Roxx. Jeyson posiciona em CT pronto pra smoke de retake, Xavasco joga rotativo perto de squeaky e Kalzera avança outside pra info agressiva e flanco."},
+ {"n":22,"name":"Stack B Padrão","side":"CT","type":"full","round":"Defesa, leitura de B","play":"Roxx ancora o B na garage/silo segurando ramp e vents sozinho com molotov de atraso. Xavasco fica de duto pra trade rápido e Jeyson cobre heaven do B. krock joga AWP de outside/garage pegando quem vem de ramp. Kalzera flutua mid/secret pra avisar rotação e cair de flanco em quem furar."},
+ {"n":23,"name":"Anti-Eco Agressivo","side":"CT","type":"anti","round":"Anti-eco (CT)","play":"Lendo o eco, o time avança junto pra negar espaço: Xavasco e Kalzera empurram outside agressivo, krock segura o ângulo longo de yard com AWP pra pick fácil. Roxx e Jeyson avançam A main/hut com flash pra pegar o rush de pistola de longe. Ninguém deixa o eco chegar perto pra não trocar arma cara por pistola."},
+ {"n":24,"name":"Outside Aggro CT","side":"CT","type":"full","round":"Defesa, negar outside","play":"krock e Kalzera tomam o outside agressivo no começo do round pra negar a travessia T e pegar pick. krock segura yard de AWP e Kalzera flanqueia por lobby/secret. Se ganharem espaço recuam com info; se vier força, Jeyson smoka pra recuo seguro e Roxx/Xavasco reforçam o site mais ameaçado."},
+ {"n":25,"name":"Rotação por Vents","side":"CT","type":"full","round":"Defesa, retake/rotação rápida","play":"Quando o B é ancorado por Roxx e o A é atacado, Xavasco e Jeyson rotacionam veloz por vents/dutos pra cair atrás dos Ts no A. krock segura heaven pra atrasar e dar tempo da rotação chegar. Kalzera, que estava no outside, fecha o flanco voltando por main pra pegar o time T no crossfire da retomada."},
+ {"n":26,"name":"Retake A coordenado","side":"CT","type":"full","round":"Retake do A pós-plant","play":"Com a bomba no A, Jeyson lidera a retomada smokando o pós-plant e flashando por heaven. Roxx e Xavasco entram juntos por hut/heaven pra crossfire, enquanto krock dá cobertura de AWP por main pra ninguém escapar. Kalzera volta de outside flanqueando pra pegar quem segura o pós-plant de costas, ganhando os 5x situação."},
+ {"n":27,"name":"Retake B coordenado","side":"CT","type":"full","round":"Retake do B pós-plant","play":"Bomba plantada no B, Jeyson joga smoke pra cortar dutos e flash de ramp. Roxx desce primeiro segurando enquanto Xavasco entra por garage tradeando. krock posiciona AWP de outside/garage pra cortar a fuga T. Kalzera desce por vents pra pegar o pós-plant pelas costas e fechar o retake."},
+ {"n":28,"name":"Ninja Defuse B","side":"CT","type":"eco","round":"Save/eco, jogo de relógio","play":"Em desvantagem numérica, Jeyson manda o resto distrair fazendo barulho longe da bomba no B. Kalzera, escondido no silo/garage sem ninguém ver, espera os Ts vazarem do pós-plant e desce no sapatinho pro defuse ninja. krock e Roxx seguram fora pra atrasar o retorno e Xavasco vende o blefe em outro callout."},
+ {"n":29,"name":"Pistol CT Stack B","side":"CT","type":"pistol","round":"Pistol round (CT)","play":"Lendo agressão T no B, Jeyson stacka: Roxx ancora garage, Xavasco de duto e Jeyson cobre heaven com molotov de ramp. krock pega a posição de outside/garage com pistola pra pick longo, e Kalzera avança mid/secret pra info e flanco. No execute T, o crossfire no anchor + flank do Kalzera vira o round."},
+ {"n":30,"name":"Save com info","side":"CT","type":"eco","round":"Save em round perdido","play":"Round perdido, Jeyson chama save organizado pra não doar armas: krock recua primeiro com a AWP por heaven/CT garantindo a peça cara. Roxx e Xavasco recuam juntos cobrindo um ao outro por rotação, colhendo info de quantos Ts e onde plantaram. Kalzera fica de lurk seguro no outside pra um pick de oportunidade ou save total se vier pressão."}
+],
+"Ancient":[
+ {"n":1,"name":"Default Mid Control","side":"T","type":"full","round":"início de round padrão, sem leitura","play":"Jeyson abre o round com smoke de temple/CT e flash sobre o donut enquanto krock posta a AWP no mid segurando o duelo contra a AWP CT pelo green/red. Xavasco e Roxx pegam controle de cave e donut com flashes, e Kalzera some pra A long preparando o lurk solo. Conforme o mapa de informação fecha, Jeyson decide o site lendo a rotação inimiga, com krock pronto pra trocar de lado rápido."},
+ {"n":2,"name":"Execute A por Main","side":"T","type":"full","round":"buy completo, default que virou A","play":"Jeyson joga smoke de CT e de temple pra cortar a visão da defesa, e Xavasco fura A main atrás de flash pop do Roxx vinda de cave. krock segura A long matando quem rotaciona ou peeka pillar, enquanto Kalzera entra trocando atrás do Xavasco no primeiro contato. Com o site limpo, Roxx faz o plant no default perto do totem e o time abre crossfire pro pós-plant."},
+ {"n":3,"name":"Split A Long + Main","side":"T","type":"full","round":"buy completo contra defesa passiva no A","play":"Kalzera e krock pressionam A long com a AWP segurando o duelo e a flash de Kalzera limpando o pillar, enquanto Jeyson, Xavasco e Roxx montam pra entrar por A main. No timing combinado, Jeyson solta smoke de CT e flash por cima, Xavasco fura main e Kalzera abre long ao mesmo tempo, pegando o defensor em fogo cruzado. Roxx entra por último garantindo a troca e fazendo o plant."},
+ {"n":4,"name":"Execute B por Ramp","side":"T","type":"full","round":"buy completo, foco no B","play":"Jeyson fecha a smoke de CT (saída do temple pro B) e a smoke de back/house, e Xavasco fura ramp atrás da flash do Roxx. Kalzera segura o túnel B vigiando rotação e flanco, enquanto krock fica de meio segurando mid pra impedir que a defesa corte o time pelo donut. Roxx entra trocando com Xavasco, planta no totem do B e o time vira pro crossfire."},
+ {"n":5,"name":"Split B Tunnel + Ramp","side":"T","type":"full","round":"buy completo, defesa empilhada no B short","play":"Roxx e Kalzera carregam o túnel B com flashes coordenadas enquanto Xavasco prepara ramp pra entrada principal. Jeyson smoka CT e back ao mesmo tempo e dá a contagem; Xavasco fura ramp na flash do Jeyson e Kalzera estoura o tunnel pegando o anchor em cruzado. krock fica no donut/mid cobrindo o flanco e o plant é feito atrás da caixa do B."},
+ {"n":6,"name":"Rush B Tunnel","side":"T","type":"force","round":"force-buy ou anti-stack, surpresa","play":"Time inteiro estoura o túnel B rápido: Xavasco entra primeiro na flash do Roxx, Kalzera vem logo atrás trocando qualquer pick. Jeyson solta flash de túnel pra cegar o anchor e krock segura a entrada do mid/donut pra evitar o flanco CT enquanto o site é tomado. Roxx planta colado e o time afoga o retake com pós-plant agressivo."},
+ {"n":7,"name":"AWP de Mid Agressivo","side":"T","type":"full","round":"buy completo, abrir espaço pelo meio","play":"krock joga AWP agressiva no mid buscando o duelo contra a AWP CT no green/red, com Jeyson dando flash de apoio pelo donut pra garantir o peek seguro. Xavasco e Roxx seguram cave esperando o info, e Kalzera floresce pro A long. Se krock pega o frag de mid, o time tem controle total e converte pra A; se ele toma o duelo, recua e o round vira default."},
+ {"n":8,"name":"Mid to B via Donut","side":"T","type":"full","round":"buy completo, abrir mid e dobrar pro B","play":"krock e Jeyson tomam mid com AWP e smoke, e o time abre o donut empurrando direto pro B short por dentro. Xavasco fura B short na flash do Jeyson enquanto Kalzera reforça pelo túnel pegando o anchor em pinça. Roxx troca e planta, e krock recua pro mid segurando o flanco do retake vindo de CT/temple."},
+ {"n":9,"name":"Fake A, Vira B","side":"T","type":"full","round":"buy completo, contra time que rota rápido","play":"Xavasco, krock e Jeyson fazem barulho falso no A main com tiros, smoke de CT e nades pra puxar a rotação CT pro A. Kalzera e Roxx esperam escondidos no túnel B; quando o info confirma a rotação, Jeyson chama a virada e o time inteiro afoga o B pelo tunnel e ramp. Kalzera entra primeiro pelo flanco do túnel e Roxx planta enquanto krock segura o retorno da rotação."},
+ {"n":10,"name":"Fake B, Vira A","side":"T","type":"full","round":"buy completo, espelho da fake","play":"Roxx e Kalzera fazem som de execute no túnel B com flash e tiro pra simular o rush, enquanto Xavasco, krock e Jeyson esperam o A long e A main. Quando a defesa B chama rotação ou stack, Jeyson chama a virada relâmpago pro A: smoke de CT, flash de pillar e Xavasco fura main. krock segura A long e Kalzera cruza o mapa pra trocar, com Roxx fechando o plant."},
+ {"n":11,"name":"Lurk de Kalzera pelo Cave","side":"T","type":"full","round":"buy completo, default com lurk solo","play":"Enquanto o time monta um default lento de A, Kalzera lurka solo por cave/mid procurando o duelo isolado e punindo qualquer rotação CT que cruze o donut. Jeyson, Xavasco e Roxx seguram A main fazendo barulho de pressão e krock posta a AWP em A long. No grito do Kalzera pegando o flanco, o time executa o A sabendo que tem um homem a mais por dentro."},
+ {"n":12,"name":"Slow Default A com Picks","side":"T","type":"full","round":"buy completo, round de leitura e mapa","play":"Time joga lento pegando todos os espaços: krock posta AWP em A long buscando pick, Xavasco e Roxx tomam cave e donut devagar com utilidade e Kalzera vigia o flanco do mid. Jeyson administra a utilidade e só chama o execute A quando o mapa de informação estiver fechado ou krock conseguir uma abertura. A ideia é jogar o relógio e converter no minuto certo com vantagem numérica."},
+ {"n":13,"name":"Pistol T Rush B","side":"T","type":"pistol","round":"pistol round do lado T","play":"No pistol, o time vai de força no túnel B: Xavasco entra primeiro na flash do Roxx, Kalzera logo atrás trocando, e Jeyson joga a flash de tunnel pra cegar o anchor. krock segura o mid/donut com a pistola pra impedir o flanco e Roxx planta colado na caixa. O pós-plant é agressivo com todos vivos afogando o retake CT."},
+ {"n":14,"name":"Pistol T Split A","side":"T","type":"pistol","round":"pistol round, variação A","play":"Jeyson e Xavasco vão de A main com flash, enquanto krock e Kalzera pressionam A long pelo cruzado da pistola. Roxx segura mid/donut cobrindo o flanco e entra de trade. No timing do Jeyson, os dois lados peekam juntos pegando o anchor de A em fogo cruzado, e quem sobrar planta no default com o time vivo segurando o pós-plant."},
+ {"n":15,"name":"Eco Stack Mid","side":"T","type":"eco","round":"eco round, juntar dano e armas","play":"No eco, o time junta tudo no mid pra um duelo de pistola em massa: krock, Xavasco, Kalzera, Roxx e Jeyson floresce o mid de uma vez buscando pegar a AWP CT e o jogador de mid de surpresa. Jeyson coordena o flash e a contagem pra todo mundo peekar junto pelo green/red. Se pegar 1-2 kills e armas, o time vira pro site mais fraco; se falhar, salvam o que der."},
+ {"n":16,"name":"Force-Buy A Main","side":"T","type":"force","round":"force após perder pistol/round","play":"No force, o time compra SMG/escopeta e afoga A main rápido: Xavasco fura primeiro na flash do Jeyson, Roxx cola pra trocar imediato. krock pega uma arma forte (Deagle/escopeta) e segura A long pra cortar a rotação, enquanto Kalzera estoura o long de surpresa pegando o anchor em pinça. Plant rápido e pós-plant compacto pra forçar o erro do CT."},
+ {"n":17,"name":"Mid Control pra AWP Pick","side":"T","type":"full","round":"buy completo, jogar pelo pick de mid","play":"Jeyson joga smoke de donut e flash pra dar o peek seguro, e krock busca abrir o round com um pick de AWP no mid contra quem segura green/red. Xavasco e Roxx ficam prontos em cave pra capitalizar a abertura, e Kalzera ameaça o A long pra dividir a atenção CT. Com o frag, o time tem 5v4 e Jeyson escolhe o site mais aberto pra executar."},
+ {"n":18,"name":"Double Lurk Cave + Long","side":"T","type":"full","round":"buy completo, dois lurks pra esticar a defesa","play":"Kalzera lurka agressivo por cave/mid e krock fica de AWP em A long: dois pontos de pressão isolados que esticam a defesa e punem rotações. Jeyson, Xavasco e Roxx fingem montar B pelo túnel fazendo barulho, e quando um dos lurks pega frag, Jeyson chama o execute pro lado oposto da rotação. O time joga em cima da informação que os lurks geram."},
+ {"n":19,"name":"Execute A Heavy Util","side":"T","type":"full","round":"buy completo, defesa muito passiva em A","play":"Contra um A trancado, Jeyson gasta utilidade pesada: smoke de CT, smoke de temple, molotov no pillar e flash dupla por main. Xavasco e Kalzera furam main na flash com Roxx colado de trade, enquanto krock segura A long matando quem tenta jogar o cruzado de fora da smoke. O molly no pillar quebra o anchor e o plant sai no totem com pós-plant fechado."},
+ {"n":20,"name":"Mid Split pra Ambos os Sites","side":"T","type":"full","round":"buy completo, manter o CT na dúvida","play":"O time toma o mid forte com krock de AWP e Jeyson de smokes, criando a ameaça de virar tanto pro A (long) quanto pro B (donut/short). Xavasco e Roxx ficam no donut prontos pra qualquer lado e Kalzera segura o cave pra info de rotação. Jeyson lê pra onde a defesa colapsou e chama o split pelo lado vazio, com krock cobrindo o flanco do mid no plant."},
+ {"n":21,"name":"Double Stack A","side":"CT","type":"full","round":"defesa lendo agressão no A","play":"Roxx ancora o A sozinho jogando passivo de totem/pillar segurando o site, enquanto Xavasco fica de apoio em A main pronto pra trocar qualquer abertura. krock posta a AWP em A long segurando o ângulo comprido e Jeyson fica de CT/temple pronto pra reforçar com utilidade. Kalzera fica de mid/donut pra info e flanco, e o time afoga o A com um homem a mais se o T comprometer."},
+ {"n":22,"name":"AWP de Mid CT","side":"CT","type":"full","round":"defesa padrão, controle de meio","play":"krock joga a AWP de mid pelo green/red buscando o pick de abertura contra qualquer floresce T no donut, com Jeyson de apoio pra reflashar e segurar o mid junto. Roxx ancora o B e Xavasco o A, prontos pra rotacionar na info do krock. Kalzera fica de lurk-watch no flanco do mid pronto pra um peek agressivo e re-agressão se o T recuar."},
+ {"n":23,"name":"Stack B Tunnel","side":"CT","type":"full","round":"leitura de rush B / anti-eco no B","play":"Roxx ancora o B colado na caixa/totem e Kalzera dobra o B short pra fazer cruzado no túnel, segurando a entrada agressivamente. Jeyson posiciona molotov e smoke prontas pra atrasar o ramp e o tunnel, e Xavasco fica meio-rotação pronto pra cair. krock segura o mid de AWP cortando o split por donut, e o time pune o rush com fogo cruzado de túnel e short."},
+ {"n":24,"name":"Retake A Coordenado","side":"CT","type":"full","round":"site A perdido, retake com utilidade","play":"Após o plant em A, Jeyson coordena o retake jogando smoke pra cortar o crossfire e flash pra cegar o pós-plant, e Xavasco entra primeiro por main na flash trocando o primeiro contato. krock segura A long de AWP punindo quem joga o long e Roxx vem da rotação pegando o totem por dentro. Kalzera cruza o mapa pra fechar o flanco e o time mata o relógio se não der pra defusar limpo."},
+ {"n":25,"name":"Retake B com Util","side":"CT","type":"full","round":"site B perdido, retake organizado","play":"Jeyson joga smoke no totem do B e flash sobre a caixa enquanto Xavasco entra por ramp na flash trocando o pós-plant. Roxx vem pelo túnel pegando o ângulo de dentro e krock cobre o mid/donut impedindo reforço T pelo flanco. Kalzera faz o peek agressivo pra puxar o tiro e o time afoga o B junto, defusando atrás da smoke."},
+ {"n":26,"name":"Pistol CT Stack A","side":"CT","type":"pistol","round":"pistol round do lado CT","play":"No pistol CT, Roxx ancora A de totem e Xavasco apoia em main, fazendo cruzado contra o entry T. krock pega a AWP/pistola em A long segurando o ângulo comprido e Jeyson fica de CT com flash pra reforçar. Kalzera joga de mid agressivo pra pegar o lurk T de surpresa e o time stacka o A esperando a leitura de pistol rush."},
+ {"n":27,"name":"Anti-Eco Agressivo","side":"CT","type":"anti","round":"T em eco, negar dano e armas","play":"Lendo o eco T, o time joga agressivo pra fora dos sites pra negar armas: Xavasco e Kalzera empurram mid e cave com flashes pegando o stack T de surpresa, e krock dá o peek de AWP em A long. Roxx e Jeyson seguram os sites por segurança caso o eco vire split, prontos pra rotacionar. A ideia é matar o T longe do bomb pra não dropar armas e quebrar a economia deles."},
+ {"n":28,"name":"Pinça de Mid CT","side":"CT","type":"full","round":"defesa contra controle de mid T","play":"Quando o T tenta tomar mid, Jeyson e krock seguram o ângulo de green/red com AWP e flash, e Kalzera dobra por donut pra fazer pinça no floresce T. Xavasco e Roxx ancoram os sites prontos pra colapsar, mas o foco é vencer a briga de mid pra cortar o split antes de começar. Se o T recuar, krock re-posiciona e o time volta pro default defensivo."},
+ {"n":29,"name":"Save / Eco Defensivo","side":"CT","type":"eco","round":"CT sem dinheiro, salvar arma e dano","play":"No eco CT, o time joga pelo dano e pela arma salva: krock guarda a AWP num ângulo seguro de A long pronto pra um pick e fuga, e os demais jogam de pistola buscando um ou dois fragos antes de recuar. Roxx e Xavasco seguram ângulos passivos pra atrasar sem morrer, Jeyson administra a info e Kalzera tenta um peek agressivo isolado por mid. Se cair pra desvantagem, todos salvam pra reforçar o próximo round."},
+ {"n":30,"name":"Rotação Tardia Falsa","side":"CT","type":"full","round":"defesa contra time que lê som de rotação","play":"O time finge rotacionar fazendo barulho de passos saindo de um site, mas mantém Roxx ancorado escondido pra pegar o entry T despreocupado. krock troca de posição barulhento de A long pro mid pra simular o colapso, enquanto Xavasco e Kalzera realmente caem pra reforçar o lado pressionado. Jeyson lê o fake do T e re-segura com utilidade guardada, pegando o time adversário achando que o site estava vazio."}
+],
+"Anubis":[
+ {"n":1,"name":"Pistol default mid","side":"T","type":"pistol","round":"Pistol round T","play":"Jeyson chama controle de meio: krock pega a primeira info pela água com o pó da Glock enquanto Xavasco e Roxx avançam pela ponte. Kalzera flanqueia solo pelo connector pra punir CT que rotaciona cedo. Se o meio cair, Jeyson smoka heaven e o time decide A ou B com a vantagem de mapa."},
+ {"n":2,"name":"Rush B canal pistol","side":"T","type":"pistol","round":"Pistol agressivo","play":"Jeyson joga flash sobre o B main e Xavasco fura primeiro o B site colado na flash. Roxx entra logo atrás pra trocar qualquer morte do Xavasco e segurar o canal. krock fica de costas cobrindo o meio/connector e Kalzera lurka pela água pra cortar rotação CT, plantando rápido pra pós-plant cruzado."},
+ {"n":3,"name":"Split A main + connector","side":"T","type":"full","round":"Buy round","play":"Jeyson e Xavasco vão de A main com smoke de CT e flash por cima; Xavasco fura assim que a flash estoura. krock e Roxx pressionam o connector vindo do meio pra abrir o crossfire por dentro. Kalzera lurka water pra segurar o flanco e o time bombeia o A site em pinça, plantando default pra heaven."},
+ {"n":4,"name":"Execute B pelo water","side":"T","type":"full","round":"Buy round","play":"Time toma meio com smoke na ponte de Jeyson e descem todos pela água em direção ao B. Xavasco fura o B site com flash do Jeyson, Roxx cola atrás pra trade e krock segura o connector evitando flank. Kalzera continua agressivo cortando rotação vinda do CT, plant default e pós-plant no canal."},
+ {"n":5,"name":"Controle de meio AWP","side":"T","type":"full","round":"Buy round","play":"krock abre o meio mirando a ponte/water enquanto Jeyson dá a smoke de apoio em heaven. Xavasco e Roxx esperam o pick do krock pra escolher o lado mais fraco. Kalzera lurka pelo A main solo pra forçar atenção dividida, e o time converte a vantagem numérica do meio pra hit tardio."},
+ {"n":6,"name":"Fake A execute B","side":"T","type":"full","round":"Buy round","play":"Jeyson e Xavasco fazem barulho no A main com flashes e tiros falsos pra puxar rotação. Assim que o CT desloca, krock segura o meio e Kalzera com Roxx descem a água pro B real. Xavasco rotaciona rápido pelo connector pra furar o B com o time, plant atrás da caixa."},
+ {"n":7,"name":"Default slow A","side":"T","type":"full","round":"Buy round","play":"Time espalha: Kalzera lurka water, krock segura meio com a AWP, Jeyson e Xavasco tomam A main devagar pegando info. Quando o tempo aperta, Jeyson smoka heaven e CT, Xavasco fura com flash e Roxx entra colado pra trade. Plant default e krock reposiciona pra cobrir o retake."},
+ {"n":8,"name":"Mid to B split","side":"T","type":"full","round":"Buy round","play":"Jeyson smoka connector pra isolar o B; krock e Kalzera seguram meio/água. Xavasco fura o B main com flash enquanto Roxx vem pelo canal pra abrir crossfire no site. krock entra por último cobrindo o connector e o time planta com controle dos dois acessos."},
+ {"n":9,"name":"Force-buy SMG rush","side":"T","type":"force","round":"Após perder pistol","play":"Force coletivo: Jeyson distribui flashes e o time rusha B main em bloco. Xavasco e Roxx furam juntos pra ganhar no spray próximo, krock pega uma Deagle pra mid hold. Kalzera flanqueia pelo connector pra pegar CT por trás, apostando no choque de tempo."},
+ {"n":10,"name":"Eco stack A main","side":"T","type":"eco","round":"Eco round","play":"Eco com 5 colados: Jeyson chama tudo pelo A main em silêncio. Xavasco e Roxx abrem com Deagle no curto, Kalzera flanqueia pela água, krock dá o eco com pistola segurando connector. Aposta em pegar o anchor sozinho e roubar armas pro próximo round."},
+ {"n":11,"name":"Pick AWP ponte","side":"T","type":"full","round":"Buy round","play":"krock posiciona pra AWP na ponte mirando o meio aberto com smoke parcial de Jeyson. Xavasco e Roxx ficam prontos no spawn pra capitalizar o pick. Kalzera já lurka A main pra forçar o CT a não floodar o meio, e após o tiro krock recua pra trocar de ângulo."},
+ {"n":12,"name":"Lurk solo connector","side":"T","type":"full","round":"Buy round","play":"Enquanto o time faz barulho no B com Jeyson e Xavasco, Kalzera ocupa o connector solo estilo fer pra pegar a rotação CT no flanco. krock segura meio cobrindo o Kalzera e Roxx fica de trade no B. Quando Kalzera abre o connector, o time vira pro A em contra-pé."},
+ {"n":13,"name":"Double AWP meio","side":"T","type":"force","round":"Force com 2 AWP","play":"krock e Roxx pegam AWP e dominam o meio mirando ponte e água; Jeyson dá smokes de cobertura. Xavasco joga flashes pra abrir os ângulos e Kalzera lurka A main esperando rotação. Vantagem de mid vira hit B tardio quando o CT já estiver fora de posição."},
+ {"n":14,"name":"Rush A main 5 homens","side":"T","type":"full","round":"Buy / surpresa","play":"Rush coordenado: Jeyson smoka heaven e CT no movimento, Xavasco fura o A site com flash. Roxx cola atrás pra trade imediato, krock entra de quarto homem segurando connector e Kalzera fecha cobrindo a água. Plant rápido no fundo e pós-plant cruzado."},
+ {"n":15,"name":"Fake B execute A","side":"T","type":"full","round":"Buy round","play":"Kalzera e Roxx fazem barulho no B canal com uma molotov e tiros pra fixar o anchor. krock segura meio e, no estouro, Jeyson e Xavasco viram pro A main com smoke de CT. Xavasco fura com flash, Roxx rotaciona rápido pra trade e plant default A."},
+ {"n":16,"name":"Mid control late A","side":"T","type":"full","round":"Buy round","play":"Time ganha meio devagar: krock pega água com AWP, Jeyson smoka heaven. Xavasco e Kalzera empurram connector pra abrir o A por dentro enquanto Roxx vem do A main pelo curto. Hit tardio em pinça com plant pra heaven e krock fechando flank."},
+ {"n":17,"name":"Save coordenado","side":"T","type":"eco","round":"Round perdido / save","play":"Sem chance de retake, Jeyson chama save: krock recua a AWP pela água garantindo a arma. Roxx e Xavasco saem juntos cobrindo um ao outro pelo connector. Kalzera, se isolado, fica em ângulo de pick barato no flank antes de recuar pro próximo round."},
+ {"n":18,"name":"Anti-eco spread T","side":"T","type":"anti","round":"Eco adversário","play":"Contra eco, o time abre espaçado pra não tomar choque: krock fica a AWP longe segurando meio, Xavasco e Roxx avançam com distância entre si pelo A main. Jeyson guarda utilidade e Kalzera cobre o flank da água pra não levar faca pelas costas, jogando pela mira."},
+ {"n":19,"name":"Slow default read","side":"T","type":"full","round":"Buy round","play":"Setup de leitura: Kalzera lurka water, krock no meio, Jeyson e Xavasco no A main, Roxx no connector. O time fica parado 30s colhendo info de som e rotação antes do Jeyson chamar o lado mais fraco, executando com toda utilidade junta."},
+ {"n":20,"name":"Split connector + B main","side":"T","type":"full","round":"Buy round","play":"Jeyson smoka CT do B; Xavasco e Roxx furam o B main com flash. krock e Kalzera vêm pelo connector pra pegar o anchor por dentro num crossfire. Time junta no site, planta atrás da caixa e krock cobre o connector pro pós-plant."},
+ {"n":21,"name":"Stack A anchor duplo","side":"CT","type":"full","round":"Defesa padrão","play":"Roxx ancora o A site colado na caixa, Xavasco apoia do A main jogando de trade com ele. krock fica em heaven com AWP segurando o meio/connector e Kalzera flutua agressivo pelo connector buscando pick. Jeyson joga de meio com utilidade pronta pra retake ou rotação."},
+ {"n":22,"name":"AWP mid hold","side":"CT","type":"full","round":"Defesa padrão","play":"krock segura o meio agressivo pela água/ponte buscando o primeiro tiro e recua pra heaven após atirar. Jeyson dá flash de apoio pro krock e cobre a ponte. Roxx ancora B, Xavasco segura A main e Kalzera fica pronto pra rotacionar agressivo pelo lado que o krock pega info."},
+ {"n":23,"name":"Stack B canal","side":"CT","type":"full","round":"Leitura de B","play":"Antecipando B, Roxx ancora o site no canal e Xavasco reforça do B main jogando trade. krock segura meio impedindo o split pelo connector e Kalzera flutua pra pegar quem desce a água. Jeyson coordena as molotovs no B main pra atrasar a entrada."},
+ {"n":24,"name":"Pistol CT default","side":"CT","type":"pistol","round":"Pistol round CT","play":"Jeyson posiciona: Roxx ancora B, Xavasco segura A main, krock joga meio agressivo com a pistola buscando o pick na água. Kalzera flutua pelo connector pra pegar entry T que tenta o split. Time joga de trade e econômico pra forçar o save adversário."},
+ {"n":25,"name":"Retake A com util","side":"CT","type":"full","round":"Retake A","play":"Pós-plant no A: Jeyson lidera o retake jogando smoke pra cortar heaven e flash pra cegar o pós-plant. Xavasco entra primeiro pelo A main com a flash, Roxx vem pelo connector e krock dá cobertura de longe pelo meio. Kalzera fecha o flank pra ninguém escapar pro spawn T."},
+ {"n":26,"name":"Retake B coordenado","side":"CT","type":"full","round":"Retake B","play":"Jeyson smoka o canal pra isolar quem cobre o pós-plant; Xavasco entra pelo B main com flash. Roxx rotaciona pela água pra abrir crossfire e krock segura o meio impedindo reforço T. Kalzera entra de surpresa pelo connector pra pegar o defuser sob fogo."},
+ {"n":27,"name":"Aggro mid double","side":"CT","type":"force","round":"Anti-controle de meio","play":"Pra negar o meio T, krock e Kalzera empurram a água juntos no início do round buscando pick duplo, com flash do Jeyson. Após o trade ou recuo, krock volta pra heaven e Kalzera reposiciona no connector. Roxx e Xavasco seguram os sites em anchor enquanto isso."},
+ {"n":28,"name":"Stack 3 no A read","side":"CT","type":"anti","round":"Leitura de A","play":"Lendo A, Jeyson amontoa: Roxx no site, Xavasco no A main e krock em heaven com AWP fazendo crossfire mortal. Kalzera fica de connector pra cortar o split. Se for fake e bater B, krock e Kalzera rotacionam rápido pelo connector enquanto Jeyson atrasa com molotov."},
+ {"n":29,"name":"Eco CT stack pistola","side":"CT","type":"eco","round":"Eco/save CT","play":"Sem grana, Jeyson agrupa 5 perto de um site pra um stack de pistolas. Xavasco e Roxx abrem no curto, krock fica de ângulo fechado pra one-tap e Kalzera segura o flank do connector. Aposta em ganhar o round barato ou no mínimo trocar dano pra economia."},
+ {"n":30,"name":"Anti-rush B setup","side":"CT","type":"anti","round":"Anti-rush canal","play":"Antecipando rush B, Roxx fica em ângulo apertado no canal com Xavasco reforçando do B main pra trade imediato. Jeyson pré-joga molotov no B main e HE pra punir o bloco T. krock e Kalzera prendem o meio pra ninguém splitar e rotacionam só após confirmar o rush real."}
+],
+"Dust2":[
+ {"n":1,"name":"Pistol Default Pressure","side":"T","type":"pistol","round":"Pistol round T inicial","play":"Jeyson divide a entrada mandando Xavasco e Roxx pelo mid pra contestar mid doors com flash, enquanto krock segura a entrada de long doors com a Glock pra punir o AWPer CT que peeka. Kalzera desce lower tunnel solo escutando rotação e Jeyson fica catwalk pronto pra jogar smoke de short A. Conforme a info chega, o time fecha no site mais fraco e Roxx cola em Xavasco pra trocar qualquer abate na entrada."},
+ {"n":2,"name":"Long Take com AWP","side":"T","type":"full","round":"Round comprado, info de poucos CTs em long","play":"Jeyson joga smoke de CT cross e flash por cima das long doors enquanto krock encosta no pit pela esquerda mirando o ângulo aberto pra pegar o primeiro duelo de AWP. Xavasco fura logo atrás da flash de Jeyson tomando o pit e o canto do car, com Roxx colado pra trocar caso krock ou Xavasco caiam. Kalzera lurka catwalk segurando a rotação de mid e avisando quando os CTs giram do B."},
+ {"n":3,"name":"Split A Long/Cat","side":"T","type":"full","round":"Full buy, controle de mid garantido","play":"Jeyson e Kalzera tomam catwalk com flash sobre short A enquanto krock e Xavasco pressionam long atrás de smoke de CT. No timing combinado, Jeyson estoura flash de cat e Xavasco fura por short ao mesmo tempo que krock segura long limpando rotação, pegando o anchor em crossfire. Roxx entra junto com Xavasco por short pra trocar e ancorar o plant no default entre xbox e o site."},
+ {"n":4,"name":"Rush B Túnel","side":"T","type":"full","round":"Anti-stack A ou leitura de B fraco","play":"O time inteiro desce lower tunnel rápido, Xavasco na frente furando upper tunnel atrás da flash que Jeyson joga por cima. krock fica de segunda posição segurando o ângulo de B window e back plat pra punir quem peeka, enquanto Roxx cola em Xavasco pra trocar na entrada do site. Kalzera flanqueia limpando o canto do car e back plat e Jeyson fecha a smoke de B window pra cortar o crossfire do CT."},
+ {"n":5,"name":"Fake A para B","side":"T","type":"full","round":"Mid-round, explorar rotação CT","play":"krock, Xavasco e Jeyson fazem barulho em long jogando smoke de CT, granada e flashes falsas como se fosse execute de A pra forçar o CT a girar pra A. Assim que Kalzera, lurkando em mid, confirma a rotação pelo som, o time recua e desce todo mundo pra túnel batendo B rápido. Roxx e Xavasco furam upper tunnel enquanto krock segura o retake e Jeyson da a smoke de B doors atrasando a volta dos CTs."},
+ {"n":6,"name":"Mid to B Doors","side":"T","type":"full","round":"Controle de mid, B aberto","play":"Jeyson smoka mid doors do lado CT e o time avança o mid contestando catwalk com Kalzera de ponta. krock segura o ângulo de catwalk/short pra travar rotação de A enquanto Xavasco e Roxx descem mid pra B doors furando o site. Jeyson flasha sobre B doors pra Xavasco entrar limpo e Kalzera fecha o flanco vindo por baixo do túnel pra pinçar o anchor de B."},
+ {"n":7,"name":"Short A Execute","side":"T","type":"full","round":"Full buy com mid dominado","play":"Depois de tomar catwalk, Jeyson joga smoke de long corner e CT pra isolar o short A enquanto Xavasco fura short atrás de flash pop. krock se posiciona em cat segurando qualquer reagressão de long e re-pica pro site após o entry. Roxx entra colado em Xavasco pra trocar e Kalzera vem de mid pelo flanco curto cobrindo o goose e o canto do site."},
+ {"n":8,"name":"Long Control Lento","side":"T","type":"full","round":"Round econômico de tempo, mapa no relógio","play":"krock pega controle de long doors com a AWP segurando o pit a longa distância enquanto Jeyson banca a smoke de CT pra negar rotação rápida. Xavasco e Roxx esperam o timing colados em long doors prontos pra furar o pit no estalo da flash de Jeyson. Kalzera lurka em mid pressionando catwalk pra prender um CT em A e abrir o B como plano B se o long travar."},
+ {"n":9,"name":"Force Buy SMG Rush Cat","side":"T","type":"force","round":"Round 2 pós perda de pistol","play":"Com SMGs e armadura leve, o time agrupa e rusha catwalk de uma vez, Xavasco e Kalzera na frente spray no short A após a flash de Jeyson. krock leva uma SMG ou Deagle pra entry junto e troca espaço por dano, focando colar dano em pilha. Roxx cola pra trocar e Jeyson controla o plant rápido jogando smoke de long pra segurar o pós-plant no curto."},
+ {"n":10,"name":"Eco Stack B Túnel","side":"T","type":"eco","round":"Eco total, força de pistolas","play":"Time inteiro de pistola desce lower tunnel agrupado pra estourar B de surpresa num timing rápido, Xavasco e Roxx na frente furando upper. Jeyson joga a única flash boa por cima do túnel e Kalzera abre fogo no anchor pra criar vantagem numérica imediata. krock guarda a pistola pra segurar back plat no pós-plant e o foco é roubar arma e dano, não necessariamente ganhar o round."},
+ {"n":11,"name":"AWP Mid Pick","side":"T","type":"full","round":"Buy, isolar duelo de AWP no mid","play":"krock peeka mid pelo timing da smoke que Jeyson joga em mid doors pra pegar o AWPer ou rifler CT desprevenido na contestação de catwalk. Kalzera apoia a info colado em krock pronto pra re-peek ou trade enquanto Xavasco e Roxx seguram long doors esperando o resultado do duelo. Se krock ganha o pick, o time vira pra A ou B com vantagem; se troca, Jeyson rechama pra default safe."},
+ {"n":12,"name":"Split B Mid + Túnel","side":"T","type":"full","round":"Full buy coordenado","play":"Jeyson divide o time: Xavasco e Roxx descem lower tunnel enquanto krock e Kalzera tomam mid empurrando até B doors. No timing, krock smoka/segura mid pra travar rotação e Xavasco fura upper tunnel atrás da flash, pegando o anchor de B em crossfire pelos dois lados. Roxx troca na entrada e Kalzera entra por B doors fechando o pinça enquanto Jeyson cobre o plant no default."},
+ {"n":13,"name":"Fake B para A Long","side":"T","type":"full","round":"Mid-round explorando leitura CT","play":"Kalzera e Roxx fazem barulho e jogam granadas em túnel simulando rush B enquanto Xavasco e krock se acumulam silenciosos em long. Quando Jeyson confirma pelo som que o CT reforçou B, ele estoura smoke de CT e flash de long e krock fura o pit com a AWP seguido de Xavasco. Roxx e Kalzera rotacionam de túnel pra A pra completar o número e Jeyson ancora o pós-plant no car."},
+ {"n":14,"name":"Lurk Solo Kalzera Catwalk","side":"T","type":"full","round":"Default com agressão no flanco","play":"Enquanto Jeyson, Xavasco, krock e Roxx montam pressão de long, Kalzera lurka catwalk solo no estilo fer 2017 buscando o duelo agressivo contra quem segura short ou rotaciona por mid. Se Kalzera pega o abate, o time converte o homem a mais furando A long de imediato com Xavasco de entry. krock segura long pra cobrir a reagressão e Jeyson realimenta as flashes pro execute final."},
+ {"n":15,"name":"A Long Default + Pit Control","side":"T","type":"full","round":"Buy, controle de espaço sem comprometer","play":"krock encosta long com a AWP mirando o pit enquanto Xavasco e Roxx limpam long doors e o canto do car com utilidade de Jeyson. Jeyson joga molly no pit pra forçar o CT a sair e Kalzera lurka mid garantindo que ninguém flanqueia o time por catwalk. Com long e pit controlados, o IGL escolhe bater A direto ou recuar e abrir o B com a info de relógio."},
+ {"n":16,"name":"Rush A Long All-in","side":"T","type":"full","round":"Surpresa, leitura de A vazio","play":"O time inteiro estoura long de uma vez atrás de duas flashes de Jeyson por cima das long doors, Xavasco furando pit como entry. krock vai de segunda onda segurando o ângulo de CT/short pra punir quem aparece pra retake imediato. Roxx troca tudo colado em Xavasco e Kalzera entra fechando o goose e o site, com Jeyson smokando CT pra travar a rotação enquanto plantam no car."},
+ {"n":17,"name":"Anti-Eco Espalhado","side":"T","type":"anti","round":"CT em eco/save após T ganhar economia","play":"Sabendo que o CT vai forçar pistola ou faca, krock fica a longa distância em long mirando pra não ser pego no curto e Xavasco/Roxx avançam com armadura cheia mantendo distância dos cantos. Jeyson segura a utilidade e posiciona o time afastado de quinas e do car pra não tomar troca barata. Kalzera cobre o flanco de mid/catwalk pra ninguém roubar arma pelas costas e o time joga pra clipar de longe, sem agarrar."},
+ {"n":18,"name":"Save Coordenado","side":"T","type":"eco","round":"Round perdido em homens, salvar armas","play":"Com desvantagem numérica, Jeyson chama o save e krock recua a AWP pra trás pra mid ou base garantindo a arma cara pro próximo round. Kalzera e Roxx desengajam pelo flanco oposto ao bomb cobrindo a saída um do outro. Xavasco joga smoke de fumaça pra cortar visão da perseguição CT e o time prioriza preservar AWP e rifles em vez de forçar o duelo perdido."},
+ {"n":19,"name":"Double AWP Setup T","side":"T","type":"full","round":"Buy com segunda AWP eventual","play":"krock segura long de AWP enquanto Kalzera, se tiver a segunda AWP comprada, espelha o ângulo de mid pra cobrir catwalk, criando dois ângulos longos travados. Jeyson banca as smokes de CT e mid doors pra que os dois AWPers escolham seus duelos sem cruzar fogo de rifle. Xavasco e Roxx ficam de rifle prontos pra furar o site no momento que um dos AWPers abre o espaço com um pick."},
+ {"n":20,"name":"Slow Default Map Control","side":"T","type":"full","round":"Início de round sem pressa, coletar info","play":"O time se espalha: krock pega controle passivo de long, Kalzera contesta catwalk/mid e Roxx encosta no túnel escutando B. Jeyson centraliza atrás coletando todas as infos de som e contato pra decidir o site no meio do round, segurando a utilidade pra o execute. Xavasco fica colado no IGL pronto pra ser jogado de entry pro lado que a info indicar mais fraco."},
+ {"n":21,"name":"Stack A Pesado","side":"CT","type":"full","round":"Leitura de A ou após levar A","play":"krock segura long de AWP no pit/long doors pegando o duelo a distância e re-posiciona pra short após o tiro pra não ser trocado. Roxx ancora o A site sozinho jogado em goose/xbox segurando short com molly e ganhando tempo pra rotação. Jeyson fica em CT com utilidade de apoio pronto pra reforçar long ou short, Xavasco joga short A agressivo pro pick e Kalzera flutua mid pronto pra dropar pra A no contato."},
+ {"n":22,"name":"Default 2A-1Mid-2B","side":"CT","type":"full","round":"Setup padrão de defesa","play":"krock joga mid de AWP segurando o duelo longo de catwalk/mid doors e cai pra A ou B conforme o push. Roxx e Xavasco seguram A (Roxx anchor em goose, Xavasco agressivo em short pra info), enquanto Jeyson e Kalzera cobrem B (Jeyson back plat com util, Kalzera túnel agressivo pra delay). A regra é krock dar o primeiro pick no mid e o resto trocar rápido e rotacionar pela info dele."},
+ {"n":23,"name":"Aggro Long Contest","side":"CT","type":"full","round":"Negar controle de long do T","play":"krock peeka long doors de AWP no começo do round pra pegar o entry T desprevenido e recua pro pit após o tiro. Xavasco joga long agressivo de rifle junto pra trocar caso krock erre ou seja flashado, criando um crossfire na entrada de long. Roxx fica de anchor no site cobrindo o recuo dos dois e Jeyson/Kalzera seguram mid e B prontos pra rotacionar se o T abrir mão de long e for pro outro lado."},
+ {"n":24,"name":"Mid Lockdown CT","side":"CT","type":"full","round":"Cortar o mid e isolar os sites","play":"krock trava mid de AWP segurando o corredor pela smoke ou ângulo de mid doors, negando catwalk e B doors de uma vez. Kalzera joga catwalk agressivo de apoio pra contestar o avanço e cair pra A. Jeyson posiciona molly/smoke de mid pra atrasar o split e Roxx ancora A enquanto Xavasco cobre B; com o mid negado, qualquer execute T fica lento e o time rotaciona com tempo."},
+ {"n":25,"name":"Stack B Túnel","side":"CT","type":"full","round":"Leitura de rush B ou anti-túnel","play":"Roxx ancora B site em back plat/car segurando o tempo sozinho enquanto Jeyson joga molly e HE em upper tunnel pra quebrar o rush. Kalzera joga túnel agressivo buscando o pick na boca do upper e recua pro site pra trocar. krock cobre mid/B doors de AWP pra punir o split por baixo e Xavasco rotaciona de A no primeiro som confirmado de túnel pra fechar o número em B."},
+ {"n":26,"name":"Retake A Coordenado","side":"CT","type":"full","round":"A plantado, retomar o site","play":"Jeyson agrupa o retake e distribui as smokes/flashes: smoke de long pra cortar a cobertura pós-plant e flash pra cegar quem segura o car. krock entra de AWP pela cobertura segurando o ângulo aberto enquanto Xavasco e Roxx furam o site juntos trocando quem peeka. Kalzera vem de mid/short pelo flanco pra pinçar o jogador no default e o time foca limpar o pós-plant antes do tempo da bomba."},
+ {"n":27,"name":"Retake B pelo Mid","side":"CT","type":"full","round":"B plantado, retomar com info","play":"Jeyson smoka B doors e car pra isolar os defensores T do pós-plant enquanto o time empurra de mid e túnel ao mesmo tempo. krock segura mid de AWP cobrindo a rotação e Xavasco fura B doors atrás da flash de Jeyson com Roxx colado pra trocar. Kalzera entra por upper tunnel pelo flanco fechando o pinça e o foco é contestar o kit/posição da bomba antes do detonate."},
+ {"n":28,"name":"Force CT Stack Agressivo","side":"CT","type":"force","round":"Anti-force ou eco do T","play":"Lendo que o T vai forçar agrupado, Jeyson stacka o site mais provável e posiciona o time em crossfire fechado de curta distância. krock larga a AWP por uma rifle ou fica em ângulo de recuo pra não ser pego no aglomerado, Xavasco e Roxx seguram cantos opostos do site pra trocar instantâneo. Kalzera fica de flanco pra punir quem tenta passar reto e o time mata o rush no choke com utilidade antes de entrarem."},
+ {"n":29,"name":"Anchor Solo Roxx em B","side":"CT","type":"full","round":"Defesa econômica, segurar tempo em B","play":"Roxx ancora B sozinho em back plat usando molly de túnel e tiros de delay pra segurar o máximo de tempo e dar info exata do rush. krock fica mid de AWP pronto pra ser o primeiro a rotacionar e pegar o split por B doors, enquanto Jeyson coordena a rotação pela info do Roxx. Xavasco e Kalzera seguram A leve e giram juntos no confirm, com Roxx recuando vivo pra possibilitar o retake 4v5."},
+ {"n":30,"name":"AWP Reposition Mid-A","side":"CT","type":"full","round":"Negar leitura do T sobre o AWP","play":"krock começa o round mid de AWP pra contestar catwalk e, após o primeiro contato ou tiro, re-posiciona rápido pra long ou short A pra não ser previsível e trocado pela utilidade T. Jeyson cobre o buraco que krock deixa no mid jogando smoke de mid doors no momento da troca de posição. Roxx mantém o anchor de A fixo, Xavasco da a info de short e Kalzera cobre o flanco de túnel pra ninguém pegar krock por trás durante o reposicionamento."}
+],
+"Overpass":[
+ {"n":1,"name":"Default A Control","side":"T","type":"full","round":"Round padrão sem leitura clara","play":"Jeyson joga smoke de connector e flash sobre A long enquanto Xavasco se posiciona atrás dos barrels esperando o pop. krock segura o ângulo de A long pelo fountain pra punir qualquer peek CT que tente contestar. Kalzera desce solo pra banana segurando informação de rotação e Roxx cola atrás de Xavasco pronto pra trocar o primeiro duelo no site."},
+ {"n":2,"name":"A Long Take Pesado","side":"T","type":"full","round":"Quando o CT joga passivo no fundo de A","play":"krock toma o duelo de abertura em A long pelo ângulo do fountain enquanto Jeyson queima a smoke de cross e flash por cima dos barrels. Xavasco entra colado no flash de Jeyson limpando pit e default plant, com Roxx a um passo pra refragar. Kalzera segura banana sozinho pra avisar rotação vinda de B e pune quem tentar flanquear pela água."},
+ {"n":3,"name":"A Short Split","side":"T","type":"full","round":"Pressão dupla em A","play":"Jeyson coloca smoke de A long pra cortar o cross e Xavasco fura por A short atrás de flash de Roxx que vem junto pela escada. krock fica no fundo de long segurando o ângulo aberto pra dar cobertura e re-fragar quem rotacionar. Kalzera lurka pela água pra cortar rotação de B e pegar costas dos CT que jogam pit."},
+ {"n":4,"name":"Banana Default B","side":"T","type":"full","round":"Tomar controle de banana cedo","play":"Xavasco e Roxx descem banana atrás de molotov de Jeyson que limpa o canto dos sandbags, enquanto Jeyson solta smoke no fim da banana pra isolar o site. krock fica em playground segurando o ângulo pra punir agressão de CT que tenta contestar banana de cima. Kalzera faz o lurk solo por A short pra prender rotação e abrir flanco quando o time bater no B."},
+ {"n":5,"name":"B Monster Execute","side":"T","type":"full","round":"Execute coordenado de B","play":"Jeyson smoka heaven e dumpster enquanto Xavasco invade pela monster atrás de flash de Roxx. krock posta em banana segurando o ângulo pra travar reforço CT que desce de connector. Kalzera flanqueia por A short e bate na água pra cortar rotação e pegar quem recua do site pro retake."},
+ {"n":6,"name":"Split B Monster + Banana","side":"T","type":"full","round":"Dividir defesa de B","play":"Xavasco e Roxx pressionam banana com molotov de Jeyson nos sandbags enquanto krock segura playground. No timing, Kalzera invade solo pela monster pegando o anchor de costas e Jeyson coordena a smoke de heaven pra cobrir os dois ângulos. O time troca a entrada dividida e Roxx fica de trade colado em Xavasco no plant."},
+ {"n":7,"name":"Pistol T Rush B","side":"T","type":"pistol","round":"Pistol round de ataque","play":"Os cinco descem banana rápido: Jeyson joga a única smoke no fundo do site e molotov nos sandbags pra forçar saída. Xavasco fura primeiro com Roxx colado pra trade imediato e Kalzera entra pela monster fechando o pinça. krock dá o swing no anchor pelo P250 e fica de costas cobrindo o flanco de A enquanto plantam pro default."},
+ {"n":8,"name":"Pistol T Split A","side":"T","type":"pistol","round":"Pistol alternativo em A","play":"Jeyson smoka A long pra cortar o cross enquanto Xavasco e Roxx batem A short atrás de flash. Kalzera flanqueia pela água pra pegar costas de quem joga pit e krock segura long pra punir o peek de fountain. O time planta default e Roxx faz o pós-plant atrás de barrels com Jeyson cobrindo connector."},
+ {"n":9,"name":"Eco Stack A Long","side":"T","type":"eco","round":"Eco round agrupado","play":"O time inteiro empilha em A long pra forçar duelo de perto: Jeyson joga a smoke única no cross e todos correm juntos. Xavasco e Roxx furam colados pra ganhar trades de pistola e Kalzera abre o ângulo de pit. krock guarda a pistola pra pegar o segundo duelo e o time tenta o plant rápido focando no dano de economia."},
+ {"n":10,"name":"Force-Buy A Short","side":"T","type":"force","round":"Force após perder pistol","play":"Jeyson investe em flashes e uma smoke pra A long enquanto o time vem de SMG/shotgun por A short. Xavasco fura colado no flash de Jeyson e Roxx trade imediato logo atrás. Kalzera lurka pela água pra surpreender rotação e krock fica de Deagle no long pra punir o reposicionamento CT."},
+ {"n":11,"name":"Fake A Run B","side":"T","type":"full","round":"Enganar rotação CT","play":"Jeyson joga smoke e granadas em A long com krock fazendo barulho e tiros falsos pra simular o take pesado. Assim que ouvem a rotação, Kalzera e Xavasco já estão descendo banana com Roxx pra bater B real atrás de molotov. krock rotaciona por meio pra dar o trade no plant e Jeyson smoka heaven pra fechar o retake."},
+ {"n":12,"name":"Fake B Hit A","side":"T","type":"full","round":"Inverter o read do CT","play":"Xavasco e Roxx fazem barulho e jogam utilidade em banana pra puxar rotação CT pro B, enquanto Jeyson guarda as smokes de A. No call, o time vaza pra meio e bate A long com krock liderando o duelo de fountain. Kalzera segura banana mais um tempo pra prender o anchor e depois flanqueia pela água pra fechar o pós-plant."},
+ {"n":13,"name":"Mid to Water Control","side":"T","type":"full","round":"Controle de meio pra flexibilizar","play":"Jeyson smoka connector e o time toma controle de meio/água com Xavasco limpando os ângulos atrás de flash de Roxx. krock segura o ângulo da água pra B e pra A pra punir qualquer contestação. Kalzera empurra a água decidindo o site na hora, e o time converte pro B monster ou recua pra A short conforme o call de Jeyson."},
+ {"n":14,"name":"Slow Default Map Control","side":"T","type":"full","round":"Round lento de informação","play":"O time espalha controle: krock e Jeyson seguram A long com smoke parcial, Xavasco e Roxx pegam banana devagar e Kalzera escuta a água. Jeyson coleta info de rotação e chama o lado mais fraco no minuto final do round. Quem não está no site executa o trade enquanto Kalzera abre o flanco solo pelo lado oposto."},
+ {"n":15,"name":"Double Lurk Punish","side":"T","type":"full","round":"Punir rotações agressivas","play":"O time mostra presença forte em A long com Jeyson e Xavasco enquanto Kalzera lurka fundo pela água sozinho. krock segura fountain pra travar o agressivo CT e Roxx fica de trade colado em Xavasco. Quando o CT rotaciona pra reforçar, Kalzera pune o flanco e o time vira o B aberto com a smoke de heaven de Jeyson."},
+ {"n":16,"name":"A Long AWP Hold Aggro","side":"T","type":"full","round":"Abrir round com pick de AWP","play":"krock peeka A long agressivo no início do round pelo fountain buscando o primeiro abate enquanto Jeyson segura a flash de apoio. Se krock fura, o time inteiro corre A com Xavasco e Roxx executando o site. Kalzera cobre a água e o flanco; se krock erra, ele recua pro fundo e o time joga default em banana com Jeyson recalibrando."},
+ {"n":17,"name":"Contact B Short Rush","side":"T","type":"force","round":"Rush sem utilidade pesada","play":"O time bate B em contato rápido: Xavasco fura banana primeiro com Roxx colado pra trade e Kalzera invade pela monster ao mesmo tempo. Jeyson guarda uma smoke pra heaven no plant e krock segura playground de costas pra cortar rotação de connector. Plant rápido e todos viram pro retake com crossfire."},
+ {"n":18,"name":"Late Round A Short Sneak","side":"T","type":"full","round":"Decidir round no fim do tempo","play":"O time segura controle de banana e meio gastando o relógio enquanto Jeyson lê a rotação. No fim, krock e Jeyson smokam A long e o time vaza por A short rápido com Xavasco furando e Roxx no trade. Kalzera já está pré-posicionado na água pra fechar o flanco e dar o plant tranquilo no pós."},
+ {"n":19,"name":"Anchor B Roxx Solo","side":"CT","type":"full","round":"Defesa padrão segurando B sozinho","play":"Roxx ancora o B sozinho atrás dos sandbags com molotov pronto pra atrasar a banana e ganhar tempo pra rotação. krock joga AWP em playground/heaven segurando o ângulo de banana pra pegar o entry. Jeyson fica em connector pronto pra cair rápido no B e Xavasco/Kalzera seguram A com a possibilidade de rotacionar no call do Jeyson."},
+ {"n":20,"name":"Stack B Heavy","side":"CT","type":"full","round":"Leitura de B forte","play":"Jeyson chama o stack de B: Roxx ancora sandbags, krock segura heaven com AWP e Xavasco posta em short pra trade. Kalzera fica de flanco no fundo do site pra refragar quem furar a smoke. Jeyson joga molotov na banana pra quebrar o execute e o time mantém crossfires pra segurar o site cheio."},
+ {"n":21,"name":"Stack A Long Default","side":"CT","type":"full","round":"Defesa pesada em A","play":"krock segura A long de AWP pelo ângulo do pit/fountain pra pegar o pick de abertura. Jeyson fica em A short com flash pronto pra apoiar e Roxx ancora o site atrás de barrels pra trade. Xavasco joga agressivo em short buscando info e Kalzera segura a água como flanco pra punir o split pela rotação."},
+ {"n":22,"name":"Aggro Banana Push","side":"CT","type":"full","round":"Negar controle de banana cedo","play":"Xavasco e Jeyson empurram banana no início com flash e molotov pra ganhar espaço e info, enquanto Roxx segura atrás pra trade. krock posta em playground com AWP pra pegar quem aparece no topo da banana. Kalzera segura A e a água sozinho, pronto pra rotacionar se a leitura virar pro outro lado."},
+ {"n":23,"name":"Retake B Coordenado","side":"CT","type":"full","round":"Retomada de B após perder o site","play":"Jeyson agrupa a rotação e joga smoke pra dividir o site no retake, com flash por cima pra cegar o pós-plant. Xavasco entra primeiro pela monster e Roxx trade colado pela short. krock segura heaven/playground pra cortar quem tenta sair e Kalzera vem pela água fechando o flanco pra pegar o defuser de costas."},
+ {"n":24,"name":"Retake A Connector","side":"CT","type":"full","round":"Retomada de A","play":"krock segura o long pra cortar reforço e a fuga T enquanto Jeyson smoka pra isolar o plant e flasha por connector. Xavasco entra primeiro pela short atrás da flash com Roxx colado pra trade. Kalzera vem pela água pra pegar o pit de costas e fechar o crossfire no retake."},
+ {"n":25,"name":"CT Pistol Stack A","side":"CT","type":"pistol","round":"Pistol round defensivo","play":"Jeyson lê A e empilha: krock segura long no ângulo do fountain, Xavasco joga agressivo em short com flash e Roxx ancora atrás de barrels pra trade. Kalzera segura a água como flanco e info de meio. Se o T forçar B, Jeyson chama a rotação rápida por connector com molotov de atraso na banana."},
+ {"n":26,"name":"CT Anti-Eco Aggro","side":"CT","type":"anti","round":"Round de anti-eco","play":"O time joga pra frente pra negar dano e plant barato: Xavasco e Jeyson empurram banana com utilidade e Kalzera empurra a água pra pegar o lurk eco de surpresa. krock segura long agressivo de AWP buscando pick fácil e Roxx fica próximo pra trade. O objetivo é caçar os T espalhados antes que cheguem perto do site."},
+ {"n":27,"name":"Anchor A Roxx + Mid Info","side":"CT","type":"full","round":"Defesa de A com leitura de meio","play":"Roxx ancora A atrás dos barrels segurando short e long pra ganhar tempo sozinho. krock posta em A long de AWP pra travar o take pesado pelo fountain. Jeyson fica em connector lendo meio/água e Kalzera empurra a água pra negar split, com Xavasco pronto pra rotacionar agressivo no primeiro barulho de banana."},
+ {"n":28,"name":"Double AWP Bait Long","side":"CT","type":"full","round":"Forçar erro do T em long","play":"krock segura A long fundo de AWP enquanto Jeyson posta uma flash de apoio em short pra cobrir o re-peek. Roxx ancora o site pra trade e Xavasco joga agressivo buscando info pelo short. Kalzera segura a água pra cortar o split e refragar quem furar a smoke de long do T."},
+ {"n":29,"name":"Rotate Read Fake","side":"CT","type":"full","round":"Não morder o fake do T","play":"Jeyson segura a rotação no meio (connector) lendo se o barulho de A é fake antes de comprometer o time. krock mantém o ângulo de long e Roxx fica firme no anchor sem largar o site. Kalzera escuta a água pra confirmar o flanco real e Xavasco só rotaciona com confirmação de plant, evitando o erro de rotacionar cedo demais."},
+ {"n":30,"name":"CT Force Stack Banana","side":"CT","type":"force","round":"Force defensivo após eco","play":"Com economia curta, Jeyson concentra o time no choke de banana: Xavasco e Roxx empurram com a pouca utilidade pra ganhar duelo de perto e Kalzera apoia o flanco pela água. krock guarda o ângulo de playground com a AWP pra pegar o pick e abrir vantagem numérica. O time aceita ceder A controlado e foca em vencer o duelo barato em banana pra recuperar a economia."}
+]
+};
+
+/* ---- GEOMETRIA DOS MAPAS (radar esquemático p/ posicionar bonecos) ---- */
+const MARK = {krock:"KR", Xavasco:"X", Kalzera:"KZ", Roxx:"R", Jeyson:"J"};
+const MAP_FILE = {Mirage:"de_mirage", Inferno:"de_inferno", Nuke:"de_nuke", Ancient:"de_ancient", Anubis:"de_anubis", Dust2:"de_dust2", Overpass:"de_overpass"}; // mapas já calibrados sobre o radar real
+const MAP_GEO = {
+"Mirage":{"zones":[{"label":"T Spawn","x":78,"y":28,"w":18,"h":18,"t":"spawnT"},{"label":"CT Spawn","x":18,"y":62,"w":20,"h":16,"t":"spawnCT"},{"label":"A Site","x":42,"y":66,"w":26,"h":20,"t":"site"},{"label":"B Site","x":10,"y":18,"w":26,"h":22,"t":"site"},{"label":"Meio","x":36,"y":40,"w":20,"h":24,"t":"mid"},{"label":"A Ramp","x":58,"y":58,"w":18,"h":20,"t":"path"},{"label":"Apt","x":18,"y":32,"w":20,"h":16,"t":"path"},{"label":"Conector","x":50,"y":54,"w":14,"h":12,"t":"path"}],"callouts":{"t spawn":[87,36],"ct":[28,70],"ct spawn":[28,70],"a site":[52,75],"b site":[22,28],"mid":[45,52],"top-mid":[49,43],"window":[37,46],"conector":[56,60],"jungle":[56,68],"palette":[64,72],"ramp":[68,64],"a ramp":[68,64],"tetto":[48,70],"firebox":[52,72],"stairs":[42,72],"bench":[26,32],"van":[20,24],"catwalk":[56,54],"cat":[56,54],"short":[54,58],"apt":[26,42],"sandwich":[16,30],"market":[34,42],"kitchen":[14,38],"b short":[31,37]}},
+"Inferno":{"zones":[{"label":"T Spawn","x":3,"y":60,"w":15,"h":16,"t":"spawnT"},{"label":"CT Spawn","x":82,"y":28,"w":16,"h":16,"t":"spawnCT"},{"label":"A Site","x":74,"y":62,"w":18,"h":18,"t":"site"},{"label":"B Site","x":40,"y":12,"w":20,"h":18,"t":"site"},{"label":"Banana","x":28,"y":40,"w":16,"h":22,"t":"path"},{"label":"Meio","x":40,"y":48,"w":16,"h":14,"t":"mid"},{"label":"Aps","x":66,"y":70,"w":16,"h":16,"t":"area"},{"label":"Arch","x":52,"y":46,"w":14,"h":12,"t":"path"}],"callouts":{"t spawn":[10,67],"ct":[90,35],"ct spawn":[90,35],"banana":[38,44],"car":[45,18],"sandbags":[34,48],"logs":[30,54],"library":[62,46],"pit":[84,76],"graveyard":[70,64],"coffin":[46,32],"dark":[42,34],"boiler":[52,44],"arch":[56,50],"aps":[76,78],"balcony":[70,74],"short":[70,58],"long":[60,56],"mid":[46,52],"second mid":[38,58],"quad":[54,18],"newbox":[50,16],"a site":[81,69],"b site":[49,22]}},
+"Nuke":{"zones":[{"label":"T Spawn","x":11,"y":48,"w":16,"h":13,"t":"spawnT"},{"label":"CT Spawn","x":74,"y":40,"w":16,"h":13,"t":"spawnCT"},{"label":"A Site","x":48,"y":41,"w":17,"h":12,"t":"site"},{"label":"B Site","x":50,"y":53,"w":16,"h":10,"t":"site"},{"label":"Outside","x":62,"y":58,"w":18,"h":14,"t":"area"},{"label":"Ramp","x":66,"y":48,"w":10,"h":10,"t":"path"},{"label":"Heaven","x":60,"y":40,"w":11,"h":9,"t":"path"},{"label":"Vents","x":52,"y":50,"w":9,"h":7,"t":"path"}],"callouts":{"t spawn":[19,54],"ct":[82,45],"ct spawn":[82,45],"outside":[70,62],"yard":[76,58],"garage":[66,64],"silo":[49,64],"mini":[50,44],"hut":[60,66],"heaven":[64,44],"hell":[64,52],"ramp":[70,52],"vents":[56,52],"squeaky":[46,46],"main":[48,44],"a main":[48,44],"secret":[64,62],"lobby":[40,50],"decon":[60,42],"radio":[52,40],"rafters":[50,38],"trophy":[46,42],"catwalk":[54,42],"red":[57,45],"a site":[56,47],"b site":[58,57]}},
+"Ancient":{"zones":[{"label":"T Spawn","x":42,"y":80,"w":16,"h":14,"t":"spawnT"},{"label":"CT Spawn","x":43,"y":8,"w":18,"h":16,"t":"spawnCT"},{"label":"A Site","x":22,"y":20,"w":20,"h":16,"t":"site"},{"label":"B Site","x":72,"y":32,"w":18,"h":16,"t":"site"},{"label":"Meio","x":28,"y":34,"w":16,"h":16,"t":"mid"},{"label":"A Main","x":12,"y":36,"w":14,"h":14,"t":"path"},{"label":"Cave","x":58,"y":48,"w":16,"h":16,"t":"path"},{"label":"Tunnel","x":52,"y":58,"w":16,"h":12,"t":"path"}],"callouts":{"t spawn":[49,87],"ct":[51,17],"ct spawn":[51,17],"a main":[22,42],"a long":[16,38],"cave":[64,52],"mid":[36,40],"donut":[30,42],"ramp":[48,46],"tunnel":[60,62],"b short":[70,50],"temple":[34,30],"totem":[26,28],"pillar":[34,36],"house":[42,32],"red":[56,28],"green":[64,36],"a site":[31,25],"b site":[80,40]}},
+"Anubis":{"zones":[{"label":"T Spawn","x":50,"y":86,"w":16,"h":12,"t":"spawnT"},{"label":"CT Spawn","x":52,"y":16,"w":16,"h":14,"t":"spawnCT"},{"label":"A Site","x":66,"y":18,"w":16,"h":16,"t":"site"},{"label":"B Site","x":26,"y":44,"w":16,"h":14,"t":"site"},{"label":"Meio","x":44,"y":48,"w":14,"h":18,"t":"mid"},{"label":"A Main","x":62,"y":36,"w":14,"h":12,"t":"path"},{"label":"B Main","x":24,"y":58,"w":14,"h":12,"t":"path"}],"callouts":{"t spawn":[58,93],"ct":[60,23],"ct spawn":[60,23],"a main":[70,40],"a site":[73,25],"connector":[58,32],"mid":[50,52],"water":[50,58],"canal":[48,66],"bridge":[50,46],"b main":[30,62],"b site":[34,50],"palace":[82,30],"heaven":[80,20],"ramp":[36,40],"walkway":[26,46],"street":[40,78]}},
+"Dust2":{"zones":[{"label":"T Spawn","x":30,"y":80,"w":18,"h":14,"t":"spawnT"},{"label":"CT Spawn","x":54,"y":12,"w":14,"h":12,"t":"spawnCT"},{"label":"A Site","x":74,"y":10,"w":18,"h":14,"t":"site"},{"label":"B Site","x":10,"y":6,"w":18,"h":16,"t":"site"},{"label":"Meio","x":44,"y":36,"w":14,"h":18,"t":"mid"},{"label":"Long A","x":74,"y":34,"w":14,"h":26,"t":"path"},{"label":"Túnel","x":20,"y":34,"w":16,"h":24,"t":"path"}],"callouts":{"t spawn":[39,91],"ct":[60,17],"ct spawn":[60,17],"long":[80,40],"long doors":[80,56],"pit":[88,16],"a site":[80,16],"short":[64,32],"cat":[62,28],"catwalk":[62,28],"mid":[50,46],"mid doors":[50,30],"lower tunnel":[30,52],"upper tunnel":[26,32],"b site":[21,12],"b window":[30,16],"back plat":[13,9],"car":[16,16],"goose":[24,12],"suicide":[40,44],"xbox":[50,42]}},
+"Overpass":{"zones":[{"label":"T Spawn","x":58,"y":86,"w":16,"h":12,"t":"spawnT"},{"label":"CT Spawn","x":42,"y":14,"w":14,"h":12,"t":"spawnCT"},{"label":"A Site","x":46,"y":22,"w":18,"h":14,"t":"site"},{"label":"B Site","x":62,"y":26,"w":16,"h":14,"t":"site"},{"label":"Água","x":52,"y":44,"w":14,"h":14,"t":"mid"},{"label":"Playground","x":42,"y":60,"w":18,"h":14,"t":"area"},{"label":"A Long","x":24,"y":28,"w":16,"h":16,"t":"path"}],"callouts":{"t spawn":[66,93],"ct":[49,20],"ct spawn":[49,20],"a long":[32,30],"a short":[48,26],"banana":[66,52],"playground":[50,66],"a site":[55,23],"water":[56,50],"monster":[60,42],"b short":[64,38],"b site":[70,31],"connector":[52,32],"toilets":[50,44],"heaven":[58,26],"barrels":[52,28],"fountain":[40,64],"party":[44,20],"sandbags":[56,32],"pit":[38,42],"dumpster":[56,72]}}
+};
+
+/* ---- ECONOMIA & CONCEITOS ---- */
+const ECON = {
+  intro:"Economia ganha rounds que a mira não ganha. Saber quando economizar, forçar e comprar é o que separa time de elite de time aleatório. No CS2 o início é $800 e o teto é $16.000.",
+  income:[
+    ["Ganhar por eliminação/defuse (CT)","+$3.250 ao time"],
+    ["Ganhar por explosão da bomba (T)","+$3.500 ao time"],
+    ["Plantar a bomba (mesmo perdendo)","+$800 ao time T (bônus de plant)"],
+    ["Desarmar a bomba","+$300 individual ao defuser"],
+    ["Plantar a bomba","+$300 individual ao planter"],
+    ["Kill com rifle (AK/M4/Galil/Famas)","+$300"],
+    ["Kill com AWP","+$100"],
+    ["Kill com SMG (MP9, MAC-10...)","+$600"],
+    ["Kill com shotgun","+$900"],
+    ["Kill com pistola","+$300 (maioria)"],
+    ["Kill com faca","+$1.500"]
+  ],
+  loss:[
+    ["1ª derrota seguida","$1.400"],
+    ["2ª derrota seguida","$1.900"],
+    ["3ª derrota seguida","$2.400"],
+    ["4ª derrota seguida","$2.900"],
+    ["5ª+ derrota seguida","$3.400 (teto)"]
+  ],
+  lossNote:"O bônus de derrota SOBE a cada round perdido seguido e RESETA ao vencer. Por isso às vezes vale mais perder barato (eco) e subir o bônus do que forçar e quebrar a economia. Plantar a bomba dá +$800 ao time T mesmo perdendo o round — sempre plante.",
+  gear:[
+    ["Colete (Kevlar)","$650"],
+    ["Colete + Capacete","$1.000"],
+    ["Kit de desarme (CT)","$400"],
+    ["Flash","$200"],
+    ["Smoke","$300"],
+    ["HE","$300"],
+    ["Molotov (T)","$400"],
+    ["Incendiária (CT)","$600"],
+    ["Decoy","$50"]
+  ],
+  guns:[
+    ["AK-47 (T)","$2.700"],["M4A4 (CT)","$3.000"],["M4A1-S (CT)","$2.900"],
+    ["AWP","$4.750"],["Galil (T)","$1.800"],["FAMAS (CT)","$2.050"],
+    ["Desert Eagle","$700"],["MP9 (CT)","$1.250"],["MAC-10 (T)","$1.050"],
+    ["P250","$300"],["Tec-9 (T) / Five-SeveN (CT)","$500"]
+  ],
+  rounds:[
+    {t:"Pistol round (1º de cada metade)",d:"Todo mundo com $800. Decisão clássica: colete + pistola padrão, OU Deagle/upgrade de pistola + flash. Vencer o pistol = vantagem econômica de 2-3 rounds. Trate como round de milhão.",pill:"o"},
+    {t:"Eco (save / economia)",d:"Ninguém compra (ou só pistola barata). Objetivo: NÃO morrer com arma boa e juntar dinheiro pro full-buy do próximo round. Jogue agrupado, por trade, e tente roubar uma arma. No T, plante se der.",pill:""},
+    {t:"Force-buy (forçado)",d:"Compra parcial (SMG/shotgun + colete + util) quando você PRECISA do round (ex: adversário em match point econômico, ou pra não dar o anti-eco). Joga ângulos curtos onde SMG/shotgun ganham do rifle.",pill:"t"},
+    {t:"Full-buy",d:"Rifle + colete+capacete + util completa pra todo mundo (~$4.000-5.000 cada). É o round 'padrão' — só compre se TODO o time consegue, senão é meio-buy ruim.",pill:""},
+    {t:"Anti-eco / anti-force",d:"Quando você está full e o adversário está em eco/force: NÃO peeke ângulos apertados (shotgun/SMG mata de perto). Jogue LONGE, agrupado, segure distância e troque. Não dê arma de graça pro time pobre.",pill:"ct"}
+  ],
+  rules:[
+    "Decida a economia em TIME, não individual. O Jeyson (IGL) chama eco/force/full — todo mundo segue.",
+    "Nunca faça 'meio-buy' bagunçado: ou todo mundo full, ou todo mundo eco/force. Compra individual quebra o time.",
+    "Compre util pros outros se você tem sobra e o colega não: economia é coletiva.",
+    "AWP morta sem troca é catástrofe econômica — krock só peeka com plano de saída.",
+    "Sempre plante a bomba no T (+$800 ao time mesmo perdendo). Salvar arma também conta: arma viva = $ economizado.",
+    "Leia a economia do adversário: depois que eles ecam, eles vão FULL — esteja pronto pra anti-eco ou eco de propósito."
+  ]
+};
+
+/* ---- LOJA (calculadora de loadout) ---- */
+const SHOP = {
+  weapons:[
+    {id:"none",name:"Só pistola do round",price:0},
+    {id:"p250",name:"P250",price:300},
+    {id:"deagle",name:"Desert Eagle",price:700},
+    {id:"mac10",name:"MAC-10 (T)",price:1050},
+    {id:"mp9",name:"MP9 (CT)",price:1250},
+    {id:"galil",name:"Galil (T)",price:1800},
+    {id:"famas",name:"FAMAS (CT)",price:2050},
+    {id:"ak",name:"AK-47 (T)",price:2700},
+    {id:"m4a1",name:"M4A1-S (CT)",price:2900},
+    {id:"m4a4",name:"M4A4 (CT)",price:3000},
+    {id:"awp",name:"AWP",price:4750}
+  ],
+  armor:[
+    {id:"none",name:"Sem colete",price:0},
+    {id:"kevlar",name:"Colete",price:650},
+    {id:"full",name:"Colete + Capacete",price:1000}
+  ],
+  nades:[
+    {id:"flash",name:"Flash",sub:"granada cega",price:200,max:2},
+    {id:"smoke",name:"Smoke",sub:"fumaça",price:300,max:1},
+    {id:"molotov",name:"Molotov / Incendiária",sub:"fogo de área",price:500,max:1},
+    {id:"he",name:"HE",sub:"granada de dano",price:300,max:1},
+    {id:"decoy",name:"Decoy",sub:"chamariz",price:50,max:1}
+  ],
+  kit:{name:"Kit de desarme (só CT)",price:400}
+};
+
+/* ---- QUIZ DE CENÁRIOS (treino de decisão econômica) ---- */
+const QUIZ = [
+  {scn:"Vocês perderam 3 rounds seguidos e estão pobres (cada um com ~$2.300). O adversário está rico e vai full buy. Faltam muitos rounds.",
+   q:"O que o Jeyson (IGL) deve chamar?",
+   opts:[
+     {t:"ECO total: todo mundo salva e junta dinheiro",correct:true,fb:"Isso. Com ~$2.300 ninguém compra rifle+util completo. Forçar provavelmente perde de novo E te deixa pobre outra vez. Economizando, o loss bonus já está alto (perto do teto $3.400) e no próximo round todo mundo faz um FULL BUY de verdade, com chance real de ganhar."},
+     {t:"FORCE buy: SMG + colete pra tentar surpreender",correct:false,fb:"Arriscado e geralmente errado aqui. Você não está em match point econômico e tem rounds de sobra. Forçar pobre normalmente entrega mais um round E mantém o time quebrado. Guarde o force pra quando você PRECISA do round."},
+     {t:"Cada um compra o que conseguir",correct:false,fb:"Esse é o pior erro: meio-buy bagunçado. Uns compram, outros não, ninguém tem util coordenada e você entrega armas pro adversário. Economia se decide em TIME."}
+   ]},
+  {scn:"Round 5. Três jogadores têm dinheiro pra rifle+util completo, mas dois só têm ~$2.000.",
+   q:"Qual a decisão certa?",
+   opts:[
+     {t:"Os ricos DROPAM arma pros pobres e todos vão full",correct:true,fb:"Exato. Economia é coletiva. Quem tem sobra compra colete/arma pro colega — assim os 5 entram com rifle e util. Um time 5x armado vale muito mais que 3 armados e 2 pelados."},
+     {t:"Os 3 ricos compram e os 2 pobres ecam juntos",correct:false,fb:"Vira 3v5 de fato — os dois pobres pouco contribuem e ainda podem doar pistola. Se não dá pra equilibrar com drop, é melhor TODO MUNDO ecar junto e fazer full sincronizado depois."},
+     {t:"Todos forçam com o que têm",correct:false,fb:"Você desperdiça a vantagem dos 3 que tinham pra full. Ou equilibra com drop e vai full, ou eca todo mundo. Nunca rasga dinheiro num force que não precisava."}
+   ]},
+  {scn:"Você está com FULL BUY (rifle + util). O adversário claramente está em eco (só pistolas, agrupados).",
+   q:"Como o time deve jogar o anti-eco?",
+   opts:[
+     {t:"Jogar LONGE, agrupado e em distância, sem peekar canto curto",correct:true,fb:"Perfeito. Pistola e shotgun de eco matam de PERTO. Mantendo distância e jogando junto, seu rifle vence todo duelo e você troca quem cair. Não dê a eles a chance de roubar uma arma sua."},
+     {t:"Espalhar e peekar agressivo pra pegar frags rápidos",correct:false,fb:"É assim que eco rouba round: você peeka um canto apertado, toma headshot de pistola/dano de shotgun e DOA seu rifle. Anti-eco é paciência e distância, não agressão solo."},
+     {t:"Rushar um site pra encerrar rápido",correct:false,fb:"Rush mete você no curto, onde o eco é mais forte. Você troca sua vantagem de arma por um duelo de 50/50. Segure distância e deixe ELES virem até você."}
+   ]},
+  {scn:"Lado T, round perdido: sobraram 2 de vocês contra 4, sem chance de ganhar, mas dá pra plantar a bomba antes de morrer.",
+   q:"Vale a pena plantar mesmo perdendo?",
+   opts:[
+     {t:"Sim — plantar dá +$800 ao time e ainda força risco no CT",correct:true,fb:"Isso. O bônus de plant ($800 ao time T) sai MESMO se vocês perderem o round. Além do dinheiro, a bomba plantada obriga o CT a desarmar (tempo/risco) e pode render um frag de troca. Plante sempre que der."},
+     {t:"Não — melhor salvar as armas e fugir",correct:false,fb:"Salvar arma é bom, mas se você já vai morrer, o plant garante +$800 ao time e pressão no CT. O ideal é plantar E tentar salvar: planta rápido e recua pra um ângulo seguro."},
+     {t:"Tanto faz, não muda nada",correct:false,fb:"Muda sim: são $800 ao time (quase um colete+capacete por cabeça no rateio) e tempo forçado no relógio do CT. Pequenas vantagens ganham jogos longos."}
+   ]},
+  {scn:"krock está com a AWP num 1v3, round claramente perdido, bomba não plantada.",
+   q:"O que ele deve fazer com a AWP?",
+   opts:[
+     {t:"SALVAR a AWP — recuar e manter a arma viva pro próximo round",correct:true,fb:"Certo. A AWP custa $4.750. Uma AWP viva = um full buy economizado no próximo round. Morrer num peek de herói sem troca é catástrofe econômica: o time perde a arma E o dinheiro pra recomprar."},
+     {t:"Peekar agressivo pra tentar 1-2 frags antes de cair",correct:false,fb:"Tentador, mas matematicamente ruim. Mesmo pegando 1 frag, se a AWP morre o time fica pobre. Frag de risco não paga a perda de $4.750 + a vantagem que a AWP dá no round seguinte."},
+     {t:"Largar a AWP no chão e fugir de pistola",correct:false,fb:"Largar a arma à toa pode ENTREGAR a AWP pro adversário se eles tomarem a área. Salvar é recuar COM a arma pra um canto seguro, não dropar."}
+   ]},
+  {scn:"Vocês ganharam o round e o adversário gastou tudo num full buy que perdeu. No próximo round eles vão estar pobres (eco/force) e vocês estão full.",
+   q:"Qual a leitura econômica?",
+   opts:[
+     {t:"Esperar um eco/force deles — jogar anti-eco com distância",correct:true,fb:"Boa leitura. Quem perde um full buy normalmente fica sem dinheiro e é forçado a ecar ou forçar no round seguinte. Sabendo disso, você joga anti-eco (longe, agrupado) e nega a chance de roubo de armas."},
+     {t:"Forçar você também, pra economizar dinheiro",correct:false,fb:"Não faz sentido enfraquecer seu time de propósito quando você está rico e eles pobres. Mantenha o full e explore a vantagem de armas."},
+     {t:"Ignorar a economia deles e jogar igual sempre",correct:false,fb:"Ler a carteira do adversário é metade do jogo. Antecipar o eco/force deles muda seu posicionamento (distância vs canto) e pode ganhar o round antes de começar."}
+   ]}
+];
+</script>
+
+<script>
+/* =====================================================================
+   ESTADO + PERSISTÊNCIA (localStorage = nosso "banco de dados")
+   ===================================================================== */
+const DB_KEY = "headshotHQ_v1";
+let DB = load();
+let CURRENT = null;       // jogador logado
+let TAB = "inicio";
+let MAP_SEL = "Mirage";
+let TAC_MAP = "Mirage";
+let TAC_SIDE = "all";
+let TAC_TYPE = "all";
+let ECON_LESSON = 0;
+let LOSS_STREAK = 1;
+let LOADOUT = {weapon:"ak", armor:"full", kit:false, nades:{flash:1, smoke:1, molotov:1, he:0, decoy:0}};
+let QUIZ_DONE = {};   // idx -> {choice, correct}
+let ECON_BUDGET = 4750;
+const LB = [1400,1900,2400,2900,3400];
+const LESSONS = [
+  {n:"Aula 1",t:"Por que importa"},
+  {n:"Aula 2",t:"De onde vem o $"},
+  {n:"Aula 3",t:"A escada do loss bonus"},
+  {n:"Aula 4",t:"Quanto custa (calculadora)"},
+  {n:"Aula 5",t:"Eco · Force · Full"},
+  {n:"Aula 6",t:"Treino: cenários"}
+];
+
+function load(){
+  try{ return JSON.parse(localStorage.getItem(DB_KEY)) || {players:{}}; }
+  catch(e){ return {players:{}}; }
+}
+function save(){ localStorage.setItem(DB_KEY, JSON.stringify(DB)); }
+function pdata(id){
+  if(!DB.players[id]) DB.players[id] = {checklist:{}, logs:[], notes:""};
+  return DB.players[id];
+}
+function todayStr(){ const d=new Date(); return d.toISOString().slice(0,10); }
+function dayName(){ return ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][new Date().getDay()]; }
+
+/* =====================================================================
+   LOGIN
+   ===================================================================== */
+function renderRoster(){
+  const r = document.getElementById("roster");
+  r.innerHTML = Object.entries(PLAYERS).map(([id,p])=>`
+    <div class="pcard" onclick="loginAs('${id}')">
+      <div class="tag">${p.tag}</div>
+      <div class="av" style="background:${p.color}">${p.name[0].toUpperCase()}</div>
+      <div class="nm">${p.name}</div>
+      <div class="rl">${p.role}</div>
+    </div>`).join("");
+}
+function loginAs(id){
+  CURRENT = id; TAB = "inicio";
+  document.getElementById("login").classList.add("hide");
+  document.getElementById("app").classList.remove("hide");
+  const p = PLAYERS[id];
+  document.getElementById("whoAv").textContent = p.name[0].toUpperCase();
+  document.getElementById("whoAv").style.background = p.color;
+  document.getElementById("whoName").textContent = p.name;
+  document.getElementById("whoRole").textContent = p.role;
+  // mapa padrão = o do dia
+  MAP_SEL = TAC_MAP = mapOfDay();
+  renderTabs(); renderTab();
+  window.scrollTo(0,0);
+}
+function logout(){
+  CURRENT=null;
+  document.getElementById("app").classList.add("hide");
+  document.getElementById("login").classList.remove("hide");
+  window.scrollTo(0,0);
+}
+function mapOfDay(){
+  const m = {Seg:"Mirage",Ter:"Inferno",Qua:"Nuke",Qui:"Ancient",Sex:"Anubis",Sáb:"Mirage",Dom:"Inferno"};
+  return m[dayName()] || "Mirage";
+}
+
+/* =====================================================================
+   NAV / TABS
+   ===================================================================== */
+const TABS = [
+  ["inicio","Início"],
+  ["funcao","Minha Função"],
+  ["treino","Treino do Dia"],
+  ["mapas","Mapas"],
+  ["taticas","Táticas & Rounds"],
+  ["economia","Economia"],
+  ["analises","Análises"]
+];
+function renderTabs(){
+  document.getElementById("tabs").innerHTML = TABS.map(([id,lbl])=>
+    `<button class="${TAB===id?'on':''}" onclick="go('${id}')">${lbl}</button>`).join("");
+}
+function go(t){ TAB=t; renderTabs(); renderTab(); window.scrollTo(0,0); }
+function renderTab(){
+  const c = document.getElementById("content");
+  c.innerHTML = ({
+    inicio:viewInicio, funcao:viewFuncao, treino:viewTreino,
+    mapas:viewMapas, taticas:viewTaticas, economia:viewEconomia, analises:viewAnalises
+  })[TAB]();
+}
+
+/* =====================================================================
+   VIEW: INÍCIO (dashboard direcionado)
+   ===================================================================== */
+function viewInicio(){
+  const p = PLAYERS[CURRENT], role = ROLES[CURRENT];
+  const today = todayStr(), day = dayName(), plan = WEEK[day];
+  const cl = pdata(CURRENT).checklist[today] || {};
+  const planDrills = plan.drills;
+  const done = planDrills.filter(d=>cl[d]).length;
+  const totalMin = planDrills.reduce((a,d)=>a+(DRILLS[d]?.min||0),0);
+  const doneMin = planDrills.filter(d=>cl[d]).reduce((a,d)=>a+(DRILLS[d]?.min||0),0);
+  const pct = planDrills.length? Math.round(done/planDrills.length*100):0;
+  const logs = pdata(CURRENT).logs;
+  const totalHours = (logs.reduce((a,l)=>a+(+l.min||0),0)/60).toFixed(1);
+  return `
+  <div class="card" style="background:linear-gradient(120deg,${p.color}22,transparent);border-color:${p.color}55">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <div class="av" style="width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:#0d1014;background:${p.color}">${p.name[0]}</div>
+      <div>
+        <h2 style="margin:0">Bem-vindo, ${p.name}.</h2>
+        <span class="badge-role">${p.role}</span>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:14px">${role.style}</p>
+  </div>
+
+  <div class="grid g3" style="margin-bottom:18px">
+    <div class="stat"><div class="big">${pct}%</div><div class="lbl">Treino de hoje (${day})</div></div>
+    <div class="stat"><div class="big">${doneMin}<span style="font-size:15px">/${totalMin}m</span></div><div class="lbl">Minutos feitos hoje</div></div>
+    <div class="stat"><div class="big">${totalHours}h</div><div class="lbl">Total registrado</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Foco de hoje — ${plan.focus}</h2>
+    <p class="lead">Plano de ${day}. Vai pra aba <b>Treino do Dia</b> pra marcar e registrar tempo.</p>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div style="margin-top:14px">
+      ${planDrills.map(d=>{const dr=DRILLS[d];const isMine=dr.roles==="all"||dr.roles===CURRENT;
+        return `<div class="drill ${cl[d]?'done':''}" style="${isMine&&role.keyDrills.includes(d)?'border-left:3px solid '+p.color:''}">
+          <input type="checkbox" ${cl[d]?'checked':''} onchange="toggleDrill('${d}')">
+          <div class="body"><div class="t">${dr.t}</div><div class="d">${dr.d}</div>
+            <div class="meta"><span>${dr.min} min</span>${dr.tags.map(t=>`<span>${t}</span>`).join("")}${dr.roles!=='all'?`<span style="color:${p.color}">função: ${PLAYERS[dr.roles]?.name||dr.roles}</span>`:`<span>time</span>`}</div>
+          </div></div>`;}).join("")}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Lembrete do Coach pra você (${p.tag})</h3>
+    <ul class="tick">${role.mind.map(m=>`<li>${m}</li>`).join("")}</ul>
+  </div>`;
+}
+function toggleDrill(d){
+  const t=todayStr(), pd=pdata(CURRENT);
+  pd.checklist[t]=pd.checklist[t]||{};
+  pd.checklist[t][d]=!pd.checklist[t][d];
+  // auto-log quando completa
+  if(pd.checklist[t][d]){
+    pd.logs.unshift({date:t,drill:DRILLS[d].t,min:DRILLS[d].min,note:"(marcado no treino do dia)",auto:true});
+  }else{
+    const i=pd.logs.findIndex(l=>l.auto&&l.date===t&&l.drill===DRILLS[d].t);
+    if(i>=0) pd.logs.splice(i,1);
+  }
+  save(); renderTab();
+}
+
+/* =====================================================================
+   VIEW: MINHA FUNÇÃO
+   ===================================================================== */
+function viewFuncao(){
+  const p=PLAYERS[CURRENT], r=ROLES[CURRENT];
+  return `
+  <div class="card">
+    <span class="badge-role">${p.role}</span>
+    <h2 style="margin-top:10px">${r.title}</h2>
+    <p class="lead">${r.style}</p>
+    <h3>Mentalidade</h3><ul class="tick">${r.mind.map(m=>`<li>${m}</li>`).join("")}</ul>
+  </div>
+  <div class="grid g2">
+    <div class="card"><span class="pill ct">Lado CT (defesa)</span><ul class="tick" style="margin-top:10px">${r.ct.map(m=>`<li>${m}</li>`).join("")}</ul></div>
+    <div class="card"><span class="pill t">Lado T (ataque)</span><ul class="tick" style="margin-top:10px">${r.t.map(m=>`<li>${m}</li>`).join("")}</ul></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Seus drills-chave (foca nesses)</h3>
+    <p class="lead">São os treinos que mais movem o ponteiro pra sua função.</p>
+    ${r.keyDrills.map(d=>{const dr=DRILLS[d];return `<div class="drill">
+      <div class="body"><div class="t">${dr.t}</div><div class="d">${dr.d}</div>
+      <div class="meta"><span>${dr.min} min</span>${dr.tags.map(t=>`<span>${t}</span>`).join("")}</div></div></div>`;}).join("")}
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Como você se encaixa no time</h3>
+    <div class="kv"><b>krock (AWP)</b> abre espaço e segura ângulos longos — você joga ao redor da AWP dele.</div>
+    <div class="kv"><b>Xavasco (Entry)</b> fura o site primeiro — o time inteiro entra DEPOIS dele.</div>
+    <div class="kv"><b>Kalzera (Lurker)</b> pega o flanco e a rotação — confie na info dele.</div>
+    <div class="kv"><b>Roxx (Âncora/Trader)</b> segura site sozinho e troca as mortes do entry.</div>
+    <div class="kv"><b>Jeyson (IGL/Suporte)</b> chama o jogo e joga a utilidade — siga as calls dele.</div>
+  </div>`;
+}
+
+/* =====================================================================
+   VIEW: TREINO DO DIA (tracker + registro)
+   ===================================================================== */
+function viewTreino(){
+  const day=dayName(), plan=WEEK[day], today=todayStr();
+  const p=PLAYERS[CURRENT], pd=pdata(CURRENT);
+  const cl=pd.checklist[today]||{};
+  // semana inteira como referência
+  const weekRows = Object.entries(WEEK).map(([d,pl])=>{
+    const mins=pl.drills.reduce((a,x)=>a+(DRILLS[x]?.min||0),0);
+    return `<tr style="${d===day?'background:'+p.color+'18':''}"><td><b>${d}</b></td><td>${pl.focus}</td><td class="num">${(mins/60).toFixed(1)}h</td></tr>`;
+  }).join("");
+  return `
+  <div class="card">
+    <h2>Treino de ${day} — ${plan.focus}</h2>
+    <p class="lead">Marque conforme completa. O que você marca vira registro automático na aba Análises.</p>
+    ${plan.drills.map(d=>{const dr=DRILLS[d];const mine=dr.roles===CURRENT;
+      return `<div class="drill ${cl[d]?'done':''}">
+        <input type="checkbox" ${cl[d]?'checked':''} onchange="toggleDrill('${d}')">
+        <div class="body"><div class="t">${dr.t} ${mine?`<span class="badge-role" style="font-size:10px">SEU FOCO</span>`:''}</div>
+        <div class="d">${dr.d}</div>
+        <div class="meta"><span>${dr.min} min</span>${dr.tags.map(t=>`<span>${t}</span>`).join("")}<span>${dr.roles==='all'?'time todo':'função: '+(PLAYERS[dr.roles]?.name||dr.roles)}</span></div>
+        </div></div>`;}).join("")}
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Registrar treino manual</h3>
+    <p class="lead">Treinou algo fora da lista? Registra aqui (aim_botz extra, scrim, demo...).</p>
+    <div class="grid g2">
+      <div><label class="fld">O que treinou</label><input type="text" id="logDrill" placeholder="Ex: 1h de DM + spray AK"></div>
+      <div><label class="fld">Minutos</label><input type="number" id="logMin" placeholder="60" min="1"></div>
+    </div>
+    <label class="fld" style="margin-top:12px">Observações (o que melhorou / o que travou)</label>
+    <textarea id="logNote" rows="2" placeholder="Anota o que sentiu, erros, evolução..."></textarea>
+    <button class="btn pri" style="margin-top:12px" onclick="addLog()">Salvar registro</button>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Plano da semana inteira</h3>
+    <table><thead><tr><th>Dia</th><th>Foco</th><th>Carga</th></tr></thead><tbody>${weekRows}</tbody></table>
+    <div class="note"><b>Meta:</b> 3h+ por dia, todo dia. Aquecimento → drill de função → utilidade → executes de time → scrim/demo. Diversifica pra não enferrujar nenhuma parte do jogo.</div>
+  </div>`;
+}
+function addLog(){
+  const drill=document.getElementById("logDrill").value.trim();
+  const min=+document.getElementById("logMin").value||0;
+  const note=document.getElementById("logNote").value.trim();
+  if(!drill){alert("Escreve o que você treinou.");return;}
+  pdata(CURRENT).logs.unshift({date:todayStr(),drill,min,note});
+  save(); go("analises");
+}
+
+/* =====================================================================
+   VIEW: MAPAS (botões por mapa, conteúdo por função)
+   ===================================================================== */
+function viewMapas(){
+  const chips = Object.keys(MAPS).map(m=>`<button class="chip ${MAP_SEL===m?'on':''}" onclick="selMap('${m}')">${m}</button>`).join("");
+  const m=MAPS[MAP_SEL], p=PLAYERS[CURRENT];
+  const myRole = m.roles[CURRENT];
+  return `
+  <h2 style="margin-bottom:4px">Mapas</h2>
+  <p class="lead">Escolha o mapa. Sua função aparece destacada — mas tudo do time está aqui.</p>
+  <div class="chips">${chips}</div>
+
+  <div class="card" style="border-color:${p.color}55">
+    <span class="badge-role">VOCÊ · ${p.role}</span>
+    <h3 style="margin-top:8px">Seu trabalho em ${MAP_SEL}</h3>
+    <p style="font-size:15px">${myRole}</p>
+  </div>
+
+  <div class="card">
+    <h2>${MAP_SEL}</h2>
+    <p class="lead">${m.overview}</p>
+    <h3>Função de cada um</h3>
+    ${Object.entries(m.roles).map(([id,txt])=>`<div class="kv" style="${id===CURRENT?'background:'+p.color+'14':''}"><b>${PLAYERS[id].name} (${PLAYERS[id].tag})</b> ${txt}</div>`).join("")}
+  </div>
+
+  <div class="grid g2">
+    <div class="card"><span class="pill ct">Setup CT (defesa)</span><ul class="tick" style="margin-top:10px">${m.ct.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+    <div class="card"><span class="pill t">Plano T (ataque)</span><ul class="tick" style="margin-top:10px">${m.t.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Executes & táticas alternativas</h3>
+    ${m.exec.map(e=>`<details class="acc"><summary>${e.n}</summary><div class="inner">${e.s}</div></details>`).join("")}
+  </div>
+
+  <div class="grid g2">
+    <div class="card"><span class="pill">Round de ECO</span><p style="margin-top:10px">${m.eco}</p></div>
+    <div class="card"><span class="pill o">Round FORÇADO</span><p style="margin-top:10px">${m.force}</p></div>
+  </div>`;
+}
+function selMap(m){ MAP_SEL=m; renderTab(); }
+
+/* =====================================================================
+   VIEW: TÁTICAS & ROUNDS (por mapa + tipo de round)
+   ===================================================================== */
+const TYPE_LABEL={full:"Full-buy",force:"Force",eco:"Eco/Save",pistol:"Pistol",anti:"Anti-eco"};
+const TYPE_PILL={full:"",force:"t",eco:"",pistol:"o",anti:"ct"};
+function viewTaticas(){
+  const mapChips = Object.keys(MAPS).map(m=>`<button class="chip ${TAC_MAP===m?'on':''}" onclick="selTac('${m}')">${m}${TACTICS[m]?` <span style="opacity:.6">${TACTICS[m].length}</span>`:''}</button>`).join("");
+  const list = TACTICS[TAC_MAP]||[];
+  const sideChips = [["all","Todas"],["T","Só T (ataque)"],["CT","Só CT (defesa)"]].map(([v,l])=>
+    `<button class="chip ${TAC_SIDE===v?'on':''}" onclick="setTacSide('${v}')">${l}</button>`).join("");
+  const typeChips = [["all","Todos rounds"],["full","Full-buy"],["force","Force"],["eco","Eco/Save"],["pistol","Pistol"],["anti","Anti-eco"]].map(([v,l])=>
+    `<button class="chip ${TAC_TYPE===v?'on':''}" onclick="setTacType('${v}')">${l}</button>`).join("");
+  const filtered = list.filter(t=>(TAC_SIDE==='all'||t.side===TAC_SIDE)&&(TAC_TYPE==='all'||t.type===TAC_TYPE));
+  const p = PLAYERS[CURRENT];
+  // destaca o nome do jogador logado no texto da jogada
+  const hl = txt => txt.replace(new RegExp("\\b"+p.name+"\\b","g"),`<b style="color:${p.color}">${p.name}</b>`);
+  const body = list.length ? (filtered.length ? filtered.map(t=>`
+      <details class="acc">
+        <summary><span><span style="color:var(--orange);font-weight:900">#${t.n}</span> &nbsp;${t.name}</span>
+          <span style="display:flex;gap:6px;margin-left:auto;margin-right:10px">
+            <span class="pill ${t.side==='T'?'t':'ct'}">${t.side}</span>
+            <span class="pill ${TYPE_PILL[t.type]||''}">${TYPE_LABEL[t.type]||t.type}</span>
+          </span></summary>
+        <div class="inner">
+          <div class="muted small" style="margin-bottom:8px">▸ Quando usar: ${t.round}</div>
+          <div>${hl(t.play)}</div>
+          <button class="btn pri sm" style="margin-top:12px" onclick="openTacticMap('${TAC_MAP}',${t.n})">🗺️ Ver posicionamento no mapa</button>
+        </div>
+      </details>`).join("")
+    : `<p class="muted">Nenhuma tática com esses filtros. Afrouxa o filtro acima.</p>`)
+    : `<p class="muted">Táticas de ${TAC_MAP} ainda não carregadas.</p>`;
+  return `
+  <h2 style="margin-bottom:4px">Táticas & Rounds — arsenal completo</h2>
+  <p class="lead">${list.length} táticas enumeradas em ${TAC_MAP}, cada uma com o papel dos 5 jogadores. Filtra por lado e tipo de round. O seu nome (${p.name}) aparece destacado.</p>
+  <div class="sectitle">Mapa</div>
+  <div class="chips">${mapChips}</div>
+  <div class="sectitle">Lado</div>
+  <div class="chips">${sideChips}</div>
+  <div class="sectitle">Tipo de round</div>
+  <div class="chips">${typeChips}</div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <h3 style="margin:0">${TAC_MAP} — ${filtered.length} tática(s)</h3>
+      <span class="muted small">T: ${list.filter(t=>t.side==='T').length} · CT: ${list.filter(t=>t.side==='CT').length}</span>
+    </div>
+    <p class="lead" style="margin-top:6px">Clique em cada uma pra ver a execução coordenada.</p>
+    ${body}
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Regras de rotação (valem todo mapa)</h3>
+    <ul class="tick">
+      <li><b>Som chama rotação:</b> só rotacione com info (barulho/visão), nunca por achismo — fake existe.</li>
+      <li><b>Nunca esvazie um site:</b> deixa o âncora (Roxx) segurar e dá tempo pra rotação chegar.</li>
+      <li><b>Trade primeiro, frag depois:</b> quem entra leva troca garantida do colega de trás.</li>
+      <li><b>O IGL (Jeyson) confirma a rotação</b> — evita dois rotacionando o mesmo lado e deixando buraco.</li>
+      <li><b>Lurker (Kalzera) ataca a rotação:</b> quem sai pra ajudar morre pra ele no flanco.</li>
+    </ul>
+  </div>`;
+}
+function selTac(m){ TAC_MAP=m; renderTab(); }
+function setTacSide(v){ TAC_SIDE=v; renderTab(); }
+function setTacType(v){ TAC_TYPE=v; renderTab(); }
+
+/* ===== RADAR DA TÁTICA: posiciona bonecos e utilitários a partir do texto ===== */
+function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); }
+function spawnCenter(geo,type){ const z=geo.zones.find(z=>z.t===type); return z?[z.x+z.w/2,z.y+z.h/2]:null; }
+function tacPositions(t,geo){
+  const players=["krock","Xavasco","Kalzera","Roxx","Jeyson"];
+  const text=t.play;
+  const keys=Object.keys(geo.callouts).sort((a,b)=>b.length-a.length);
+  const spawnT=geo.callouts["t spawn"]||spawnCenter(geo,"spawnT")||[50,88];
+  const spawnCT=geo.callouts["ct spawn"]||geo.callouts["ct"]||spawnCenter(geo,"spawnCT")||[50,12];
+  // ponto principal da tática = primeiro callout citado no texto (o alvo do round).
+  // Ignora spawns: "smoke de CT" cita o lado, não é o objetivo — senão quem não tem
+  // callout próprio cairia no spawn inimigo (boneco "perdido").
+  const SPAWN_KEYS=new Set(["ct","ct spawn","t spawn"]);
+  const low=text.toLowerCase();
+  let primary=null, primIdx=1e9;
+  for(const k of keys){ if(SPAWN_KEYS.has(k)) continue; const r=new RegExp("\\b"+escRe(k)+"\\b").exec(low); if(r&&r.index<primIdx){ primIdx=r.index; primary=geo.callouts[k]; } }
+  const fallback=primary||(t.side==="CT"?spawnCT:spawnT);
+  const res=players.map(p=>{
+    const i=text.indexOf(p);
+    let pos=null;
+    if(i>=0){
+      let end=text.length;
+      players.forEach(q=>{ if(q!==p){ const qi=text.indexOf(q,i+p.length); if(qi>=0&&qi<end) end=qi; } });
+      end=Math.min(end,i+150);
+      const seg=text.slice(i,end).toLowerCase();
+      for(const k of keys){ if(new RegExp("\\b"+escRe(k)+"\\b").test(seg)){ pos=geo.callouts[k].slice(); break; } }
+    }
+    if(!pos) pos=fallback.slice();
+    return {player:p,x:pos[0],y:pos[1]};
+  });
+  // espalha marcadores que caíram no mesmo ponto
+  const buckets={};
+  res.forEach(r=>{ const key=Math.round(r.x/5)+","+Math.round(r.y/5); (buckets[key]=buckets[key]||[]).push(r); });
+  Object.values(buckets).forEach(g=>{ if(g.length>1){ const cx=g[0].x, cy=g[0].y; g.forEach((r,j)=>{ const a=(Math.PI*2*j)/g.length; r.x=Math.max(3,Math.min(97,cx+Math.cos(a)*4.2)); r.y=Math.max(3,Math.min(97,cy+Math.sin(a)*4.2)); }); } });
+  return res;
+}
+function tacUtils(t,geo){
+  const text=t.play.toLowerCase();
+  const keys=Object.keys(geo.callouts).sort((a,b)=>b.length-a.length);
+  const defs=[["fumaça","smoke"],["fumaca","smoke"],["smoke","smoke"],["smoka","smoke"],["flash","flash"],["flasha","flash"],["molotov","fire"],["molly","fire"],["incend","fire"],["he ","he"],["decoy","decoy"]];
+  const out=[],seen=new Set();
+  defs.forEach(([kw,type])=>{
+    let from=0,p;
+    while((p=text.indexOf(kw,from))>=0){
+      const seg=text.slice(p,p+42);
+      for(const k of keys){ if(new RegExp("\\b"+escRe(k)+"\\b").test(seg)){ const id=type+"@"+k; if(!seen.has(id)){ seen.add(id); const c=geo.callouts[k]; out.push({type,x:c[0],y:c[1]}); } break; } }
+      from=p+kw.length;
+      if(out.length>=8) break;
+    }
+  });
+  return out.slice(0,8);
+}
+function radarSVG(mapName,t){
+  const geo=MAP_GEO[mapName]; if(!geo) return "<p class='muted'>Sem mapa.</p>";
+  const zf={site:"rgba(255,122,26,.13)",spawnT:"rgba(224,181,63,.13)",spawnCT:"rgba(90,169,255,.13)",mid:"rgba(255,255,255,.05)",path:"rgba(255,255,255,.04)",area:"rgba(255,255,255,.03)"};
+  const zs={site:"rgba(255,122,26,.55)",spawnT:"rgba(224,181,63,.5)",spawnCT:"rgba(90,169,255,.5)",mid:"rgba(255,255,255,.2)",path:"rgba(255,255,255,.16)",area:"rgba(255,255,255,.12)"};
+  let s=`<svg viewBox="0 0 100 100" class="radar" preserveAspectRatio="xMidYMid meet">`;
+  s+=`<rect x="0" y="0" width="100" height="100" rx="3" fill="#0b0f14" stroke="#26303c" stroke-width="0.5"/>`;
+  const file=MAP_FILE[mapName];
+  if(file){
+    s+=`<image href="maps/${file}.png" x="0" y="0" width="100" height="100" preserveAspectRatio="none" clip-path="inset(0 round 3)"/>`;
+    s+=`<rect x="0" y="0" width="100" height="100" rx="3" fill="rgba(7,10,14,.34)"/>`;
+  }
+  geo.zones.forEach(z=>{
+    s+=`<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="2" fill="${zf[z.t]||zf.area}" stroke="${zs[z.t]||zs.area}" stroke-width="0.4"/>`;
+    s+=`<text x="${z.x+z.w/2}" y="${z.y+z.h/2}" font-size="2.5" fill="#9aa7b5" text-anchor="middle" dominant-baseline="middle" font-weight="700">${z.label}</text>`;
+  });
+  const uc={smoke:"#aeb6bf",flash:"#ffe14d",fire:"#ff7a1a",he:"#ff5a5a",decoy:"#b98bff"};
+  const ul={smoke:"S",flash:"F",fire:"M",he:"H",decoy:"D"};
+  tacUtils(t,geo).forEach(u=>{
+    s+=`<circle cx="${u.x}" cy="${u.y}" r="2.5" fill="${uc[u.type]}" opacity="0.9" stroke="#0b0f14" stroke-width="0.4"/>`;
+    s+=`<text x="${u.x}" y="${u.y}" font-size="2.3" fill="#0b0f14" text-anchor="middle" dominant-baseline="central" font-weight="900">${ul[u.type]}</text>`;
+  });
+  tacPositions(t,geo).forEach(p=>{
+    const c=PLAYERS[p.player].color;
+    s+=`<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="${c}" stroke="#0b0f14" stroke-width="0.7"/>`;
+    s+=`<text x="${p.x}" y="${p.y}" font-size="2.6" fill="#0b0f14" text-anchor="middle" dominant-baseline="central" font-weight="900">${MARK[p.player]}</text>`;
+  });
+  s+=`</svg>`;
+  return s;
+}
+function openTacticMap(mapName,n){
+  const t=(TACTICS[mapName]||[]).find(x=>x.n===n); if(!t) return;
+  const legendPlayers=Object.keys(PLAYERS).map(id=>`<div class="li"><span class="dot" style="background:${PLAYERS[id].color}">${MARK[id]}</span>${PLAYERS[id].name}</div>`).join("");
+  const uleg=[["#aeb6bf","S","Smoke"],["#ffe14d","F","Flash"],["#ff7a1a","M","Molotov"],["#ff5a5a","H","HE"]].map(([c,l,nm])=>`<div class="li"><span class="udot" style="background:${c}">${l}</span>${nm}</div>`).join("");
+  const zleg=[["rgba(255,122,26,.55)","Bombsite"],["rgba(224,181,63,.5)","T spawn"],["rgba(90,169,255,.5)","CT spawn"]].map(([c,nm])=>`<div class="ml"><span class="sw" style="border-color:${c};background:${c}"></span>${nm}</div>`).join("");
+  const html=`
+    <div class="sheet">
+      <div class="mhead">
+        <div><div class="mt">#${t.n} · ${t.name}</div><div class="ms">${mapName} · <span class="pill ${t.side==='T'?'t':'ct'}" style="vertical-align:middle">${t.side}</span> ${TYPE_LABEL[t.type]||t.type}</div></div>
+        <button class="mclose" onclick="closeTacticMap()">×</button>
+      </div>
+      <div class="mbody">
+        ${radarSVG(mapName,t)}
+        <div class="legend">${legendPlayers}</div>
+        <div class="legend">${uleg}</div>
+        <div class="maplegend">${zleg}</div>
+        <div class="note" style="margin-top:14px"><b>Execução:</b> ${t.play}</div>
+        <p class="muted small" style="margin-top:8px">Posições aproximadas, deduzidas da tática — use como guia visual de quem fica onde e onde vai a utilidade.</p>
+      </div>
+    </div>`;
+  const m=document.getElementById("tacModal");
+  m.innerHTML=html; m.classList.remove("hide");
+  document.body.style.overflow="hidden";
+}
+function closeTacticMap(){
+  const m=document.getElementById("tacModal");
+  m.classList.add("hide"); m.innerHTML="";
+  document.body.style.overflow="";
+}
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeTacticMap(); });
+
+/* =====================================================================
+   VIEW: ECONOMIA
+   ===================================================================== */
+function fmt(n){ return n.toLocaleString("pt-BR"); }
+function viewEconomia(){
+  const rail = LESSONS.map((l,i)=>`<button class="lesson-tab ${ECON_LESSON===i?'on':''}" onclick="goLesson(${i})"><div class="ln">${l.n}</div><div class="lt">${l.t}</div></button>`).join("");
+  const total = LESSONS.length;
+  return `
+  <div class="card">
+    <h2>Escola de Economia 🎓</h2>
+    <p class="lead">Não é decorar tabela — é aprender a DECIDIR. Seis aulas com calculadora, simulador e quiz. Vá no seu ritmo.</p>
+    <div class="bar"><i style="width:${Math.round((ECON_LESSON+1)/total*100)}%"></i></div>
+  </div>
+  <div class="lesson-rail">${rail}</div>
+  ${econLessonBody(ECON_LESSON)}
+  <div style="display:flex;justify-content:space-between;gap:10px;margin-top:4px">
+    <button class="btn" ${ECON_LESSON===0?'disabled style="opacity:.4"':''} onclick="goLesson(${ECON_LESSON-1})">← Aula anterior</button>
+    <button class="btn pri" ${ECON_LESSON===total-1?'disabled style="opacity:.4"':''} onclick="goLesson(${ECON_LESSON+1})">Próxima aula →</button>
+  </div>`;
+}
+function econLessonBody(i){
+  if(i===0) return `
+  <div class="card">
+    <span class="pill o">Aula 1</span>
+    <h2 style="margin-top:8px">Por que economia ganha jogo</h2>
+    <div class="teach"><div class="face">🎓</div><div class="speak"><b>Pensa assim:</b> cada round é uma mão de pôquer com orçamento. O time que entra com rifle + colete + granadas tem vantagem ENORME sobre quem entra de pistola. Ganhar a guerra do dinheiro é ganhar rounds ANTES deles começarem.</div></div>
+    <div class="grid g2">
+      <div class="flowcard"><h4>💰 O dinheiro é do TIME</h4><div class="when">não é individual</div><ul class="tick"><li>A decisão de comprar é coletiva — o Jeyson (IGL) chama.</li><li>Quem tem sobra dropa arma/colete pro colega sem dinheiro.</li></ul></div>
+      <div class="flowcard"><h4>🤝 Comprem JUNTOS</h4><div class="when">tudo ou nada</div><ul class="tick"><li>Ou todo mundo full, ou todo mundo eco.</li><li>"Meio-buy" (uns compram, outros não) é o pior erro.</li></ul></div>
+      <div class="flowcard"><h4>📉 Round perdido também rende</h4><div class="when">loss bonus</div><ul class="tick"><li>Perder dá dinheiro — e perder seguido dá MAIS (Aula 3).</li><li>Por isso eco "de propósito" às vezes vale mais que forçar.</li></ul></div>
+      <div class="flowcard"><h4>🔫 Arma viva = dinheiro</h4><div class="when">salvar conta</div><ul class="tick"><li>Salvar o rifle/AWP economiza um buy inteiro.</li><li>AWP morta sem troca = catástrofe econômica.</li></ul></div>
+    </div>
+    <div class="teach"><div class="face">🎓</div><div class="speak"><b>Números pra fixar:</b> cada metade começa com <span class="money">$800</span>, o teto é <span class="money">$16.000</span>, e ganhar um round dá <span class="money">+$3.250</span>. Guarde isso — o resto a gente constrói em cima.</div></div>
+  </div>`;
+
+  if(i===1) return `
+  <div class="card">
+    <span class="pill o">Aula 2</span>
+    <h2 style="margin-top:8px">De onde vem o dinheiro</h2>
+    <div class="teach"><div class="face">🎓</div><div class="speak">Ganhar o round é a MAIOR fonte. Mas os kills também pagam — e pagam diferente por arma. Repara: a <b>AWP</b> só dá $100 por kill (já é forte demais), enquanto <b>SMG</b> dá $600 e <b>shotgun</b> $900. É por isso que SMG/shotgun são ótimas num force ou anti-eco: matou, encheu o bolso.</div></div>
+    <table><tbody>${ECON.income.map(([k,v])=>`<tr><td>${k}</td><td class="num">${v}</td></tr>`).join("")}</tbody></table>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="flowcard"><h4>🏆 Vencer o round</h4><div class="when">a maior fonte</div><ul class="tick"><li><span class="money">+$3.250</span> por eliminação/defuse (CT).</li><li><span class="money">+$3.500</span> ao time T se a bomba explode.</li><li>Ganhar &gt; farmar kill. Foque o objetivo.</li></ul></div>
+      <div class="flowcard"><h4>💣 Plantar a bomba</h4><div class="when">vale mesmo perdendo</div><ul class="tick"><li><span class="money">+$800</span> ao time T mesmo se perder o round.</li><li><span class="money">+$300</span> individual pra quem planta.</li><li>Por isso: <b>sempre plante</b> se der.</li></ul></div>
+    </div>
+  </div>`;
+
+  if(i===2) return `
+  <div class="card">
+    <span class="pill o">Aula 3</span>
+    <h2 style="margin-top:8px">A escada do loss bonus</h2>
+    <div class="teach"><div class="face">🎓</div><div class="speak">Toda vez que você PERDE, ganha um bônus. Perder VÁRIAS vezes seguidas faz esse bônus SUBIR degrau por degrau — de <span class="money">$1.400</span> até <span class="money">$3.400</span>. Ganhar um round RESETA a escada pra base. Mexe nos botões e observa:</div></div>
+    ${ladderHTML()}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+      <button class="btn" onclick="lossLose()">😖 Perdi mais um round</button>
+      <button class="btn pri" onclick="lossWin()">🏆 Ganhei o round (reseta)</button>
+    </div>
+    <div class="calc-result" style="text-align:left;margin-top:14px">
+      Derrotas seguidas agora: <b style="color:var(--orange)">${LOSS_STREAK}</b>. Se você perder este round, cada jogador recebe <span class="money">$${fmt(LB[Math.min(LOSS_STREAK,5)-1])}</span> de bônus.
+    </div>
+    <div class="teach"><div class="face">🎓</div><div class="speak"><b>O insight de profissional:</b> se o round já está perdido, NÃO force caro. Faça um eco barato — você sobe a escada e volta com um full buy forte. Forçar e perder te mantém na base da escada E pobre. Eco inteligente é uma ARMA.</div></div>
+  </div>`;
+
+  if(i===3) return `
+  <div class="card">
+    <span class="pill o">Aula 4</span>
+    <h2 style="margin-top:8px">Quanto custa? — monte seu loadout</h2>
+    <div class="teach"><div class="face">🎓</div><div class="speak">Clica nas peças e veja o custo montar. No fim eu te digo se isso é um eco, um force ou um full buy — e se cabe no dinheiro que você tem. Lembra: o valor é <b>por jogador</b>.</div></div>
+    ${calcHTML()}
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Tabela de preços (referência)</h3>
+    <div class="grid g2">
+      <div><div class="sectitle">Armas</div><table><tbody>${ECON.guns.map(([k,v])=>`<tr><td>${k}</td><td class="num">${v}</td></tr>`).join("")}</tbody></table></div>
+      <div><div class="sectitle">Equipamento & granadas</div><table><tbody>${ECON.gear.map(([k,v])=>`<tr><td>${k}</td><td class="num">${v}</td></tr>`).join("")}</tbody></table></div>
+    </div>
+  </div>`;
+
+  if(i===4){
+    const decks = [
+      {t:"ECO (save)",pill:"ct",when:"sem dinheiro pra arma",obj:"Juntar $ pro próximo full e NÃO doar arma.",play:["Joga agrupado, por trade.","Tenta roubar 1 arma.","No T, planta se der."],err:"Peekar solo e doar a pistola."},
+      {t:"FORCE-BUY",pill:"t",when:"precisa do round, sem full",obj:"Ganhar AGORA com SMG/shotgun + colete.",play:["Joga ângulo CURTO (SMG/shotgun ganham).","Agrupado pra foco de fogo.","Aproveita o reward alto de SMG/shotgun."],err:"Forçar sem precisar e quebrar a economia."},
+      {t:"FULL BUY",pill:"",when:"todo mundo tem $",obj:"Round padrão: rifle + colete&capacete + util.",play:["Executa as táticas do mapa.","Utilidade coordenada pelo Jeyson.","Dropa pros que faltam grana."],err:"Comprar só você (meio-buy)."},
+      {t:"ANTI-ECO",pill:"o",when:"você full, inimigo eco/force",obj:"Negar o roubo de arma e o round barato deles.",play:["Joga LONGE e agrupado.","NÃO peeka canto curto.","Segura distância e troca."],err:"Peekar agressivo e doar o rifle no curto."},
+      {t:"PISTOL ROUND",pill:"o",when:"1º round de cada metade ($800)",obj:"Vencer = 2-3 rounds de vantagem econômica.",play:["Colete + pistola padrão, OU","Deagle/upgrade + flash.","Joga junto, foca o trade."],err:"Tratar como um round qualquer."}
+    ];
+    return `
+    <div class="card">
+      <span class="pill o">Aula 5</span>
+      <h2 style="margin-top:8px">Eco · Force · Full · Anti-eco — a decisão</h2>
+      <div class="teach"><div class="face">🎓</div><div class="speak">Todo começo de round o IGL faz 3 perguntas, NESTA ordem. A primeira resposta "sim" decide a compra:</div></div>
+      <div class="flowcard" style="margin-bottom:16px">
+        <ol style="padding-left:20px;line-height:2;margin:0">
+          <li><b>Todo mundo tem pra full buy?</b> (rifle + colete + util, com drop se precisar) → <span style="color:var(--green);font-weight:800">FULL BUY</span></li>
+          <li><b>Não tem, mas a gente PRECISA deste round?</b> (não pode dar o anti-eco / ponto econômico) → <span style="color:var(--t);font-weight:800">FORCE</span></li>
+          <li><b>Não tem e dá pra perder barato?</b> → <span style="color:var(--ct);font-weight:800">ECO</span> (salva e sobe o loss bonus)</li>
+        </ol>
+      </div>
+      <div class="grid g2">
+        ${decks.map(d=>`<div class="flowcard"><h4><span class="pill ${d.pill}">${d.t}</span></h4><div class="when">quando: ${d.when}</div><div style="font-size:13px;margin-bottom:6px"><b>Objetivo:</b> ${d.obj}</div><ul class="tick">${d.play.map(p=>`<li>${p}</li>`).join("")}</ul><div class="note" style="margin:8px 0 0"><b>Erro comum:</b> ${d.err}</div></div>`).join("")}
+      </div>
+      <h3>Regras de ouro</h3>
+      <ul class="tick">${ECON.rules.map(r=>`<li>${r}</li>`).join("")}</ul>
+      <div class="note"><b>Quem manda na economia:</b> o IGL (Jeyson) anuncia eco/force/full no começo do round. Todos confirmam o dinheiro no chat e seguem a call. Compra individual fora da call = round quebrado.</div>
+    </div>`;
+  }
+
+  // i===5 — quiz
+  const answered = Object.keys(QUIZ_DONE).length;
+  const correct = Object.values(QUIZ_DONE).filter(x=>x.correct).length;
+  return `
+  <div class="card">
+    <span class="pill o">Aula 6</span>
+    <h2 style="margin-top:8px">Treino: cenários reais</h2>
+    <div class="teach"><div class="face">🎓</div><div class="speak">Agora VOCÊ decide. Escolha uma opção e eu explico o porquê — como num timeout de verdade. Não tem pressa.</div></div>
+    ${QUIZ.map((qz,qi)=>quizHTML(qz,qi)).join("")}
+    <div class="quiz-score">Acertos: ${correct}/${QUIZ.length}${answered<QUIZ.length?` &nbsp;·&nbsp; faltam ${QUIZ.length-answered} cenário(s)`:` &nbsp;·&nbsp; 🎓 aula concluída!`}</div>
+  </div>`;
+}
+function ladderHTML(){
+  const cur = Math.min(LOSS_STREAK,5);
+  return `<div class="ladder">`+LB.map((v,idx)=>{
+    const step=idx+1, active=cur===step;
+    return `<div class="rung ${active?'active':''}"><span class="rstep">${step}ª</span><div class="rbar"><i style="width:${Math.round(v/3400*100)}%"></i></div><span class="rval">$${fmt(v)}</span></div>`;
+  }).join("")+`</div>`;
+}
+function loadoutCost(){
+  let c = SHOP.weapons.find(w=>w.id===LOADOUT.weapon).price;
+  c += SHOP.armor.find(a=>a.id===LOADOUT.armor).price;
+  if(LOADOUT.kit) c += SHOP.kit.price;
+  SHOP.nades.forEach(n=> c += (LOADOUT.nades[n.id]||0)*n.price);
+  return c;
+}
+function loadoutVerdict(t){
+  if(t===0) return {cls:"v-eco",label:"ECO PURO (save / pistola)"};
+  if(t<2000) return {cls:"v-eco",label:"ECO / compra leve"};
+  if(t<3700) return {cls:"v-force",label:"FORCE-BUY"};
+  return {cls:"v-full",label:"FULL BUY"};
+}
+function calcHTML(){
+  const weaponOpts = SHOP.weapons.map(w=>`<button class="opt ${LOADOUT.weapon===w.id?'on':''}" onclick="setWeapon('${w.id}')">${w.name} <span class="p">$${fmt(w.price)}</span></button>`).join("");
+  const armorOpts = SHOP.armor.map(a=>`<button class="opt ${LOADOUT.armor===a.id?'on':''}" onclick="setArmor('${a.id}')">${a.name} <span class="p">$${fmt(a.price)}</span></button>`).join("");
+  const kitOpt = `<button class="opt ${LOADOUT.kit?'on':''}" onclick="toggleKit()">${SHOP.kit.name} <span class="p">$${fmt(SHOP.kit.price)}</span></button>`;
+  const nadeLines = SHOP.nades.map(n=>{const q=LOADOUT.nades[n.id]||0;return `<div class="nade-line"><div class="nm">${n.name} <small>${n.sub} · $${fmt(n.price)} · máx ${n.max}</small></div><div class="stepper"><button onclick="nade('${n.id}',-1)">−</button><span class="val">${q}</span><button onclick="nade('${n.id}',1)">+</button></div></div>`;}).join("");
+  const total = loadoutCost(), verd = loadoutVerdict(total), diff = ECON_BUDGET-total;
+  const presets = [800,1900,2400,3250,4750,16000].map(b=>`<button class="opt ${ECON_BUDGET===b?'on':''}" onclick="setBudget(${b})">$${fmt(b)}</button>`).join("");
+  return `
+    <div class="calc-row"><div class="lbl">Arma principal</div><div class="opts">${weaponOpts}</div></div>
+    <div class="calc-row"><div class="lbl">Colete</div><div class="opts">${armorOpts}</div></div>
+    <div class="calc-row"><div class="lbl">Kit de desarme</div><div class="opts">${kitOpt}</div></div>
+    <div class="calc-row"><div class="lbl">Granadas</div>${nadeLines}</div>
+    <div class="calc-result">
+      <div class="total">$${fmt(total)}</div>
+      <div class="verdict ${verd.cls}">${verd.label}</div>
+      <div style="margin-top:12px"><div class="lbl" style="font-size:11px;color:var(--muted);margin-bottom:6px">Quanto você tem?</div><div class="budget-presets">${presets}</div></div>
+      <div style="margin-top:12px;font-size:14px">Com <span class="money">$${fmt(ECON_BUDGET)}</span>: ${diff>=0?`sobra <span class="money">$${fmt(diff)}</span> ✔`:`faltam <span class="cost">$${fmt(-diff)}</span> ✘ não dá`}</div>
+    </div>
+    <div class="teach"><div class="face">🎓</div><div class="speak"><b>Full buy ideal:</b> rifle + colete&capacete + 4 granadas ≈ <span class="money">$4.700</span>. Setup de AWP ≈ <span class="money">$5.750</span>. Abaixo de ~$2.000 é eco; entre $2.000 e $3.700 é force.</div></div>`;
+}
+function quizHTML(qz,qi){
+  const done = QUIZ_DONE[qi];
+  const opts = qz.opts.map((o,oi)=>{
+    let cls=""; if(done){ if(o.correct) cls="correct"; else if(done.choice===oi) cls="wrong"; }
+    return `<button class="qopt ${cls}" ${done?"disabled":""} onclick="quizAns(${qi},${oi})">${o.t}</button>`;
+  }).join("");
+  let fb="";
+  if(done){
+    const right = qz.opts.find(o=>o.correct);
+    fb = `<div class="qfb ${done.correct?"ok":""}">${done.correct?"✅ Certo! ":"❌ Não foi a melhor. "}${qz.opts[done.choice].fb}${!done.correct?`<br><br><b>Resposta certa:</b> "${right.t}" — ${right.fb}`:""}</div>`;
+  }
+  return `<div class="quiz"><div class="qh"><span class="qn">Cenário ${qi+1}</span></div><div class="scn">${qz.scn}</div><div style="font-weight:700;margin-bottom:10px">${qz.q}</div>${opts}${fb}</div>`;
+}
+function goLesson(i){ if(i<0||i>=LESSONS.length) return; ECON_LESSON=i; renderTab(); window.scrollTo({top:0,behavior:"smooth"}); }
+function lossLose(){ LOSS_STREAK=Math.min(LOSS_STREAK+1,5); renderTab(); }
+function lossWin(){ LOSS_STREAK=1; renderTab(); }
+function setWeapon(id){ LOADOUT.weapon=id; renderTab(); }
+function setArmor(id){ LOADOUT.armor=id; renderTab(); }
+function toggleKit(){ LOADOUT.kit=!LOADOUT.kit; renderTab(); }
+function nade(id,d){ const n=SHOP.nades.find(x=>x.id===id); LOADOUT.nades[id]=Math.max(0,Math.min(n.max,(LOADOUT.nades[id]||0)+d)); renderTab(); }
+function setBudget(b){ ECON_BUDGET=b; renderTab(); }
+function quizAns(qi,oi){ if(QUIZ_DONE[qi]) return; QUIZ_DONE[qi]={choice:oi,correct:QUIZ[qi].opts[oi].correct}; renderTab(); }
+
+/* =====================================================================
+   VIEW: ANÁLISES (logs + notas + progresso)
+   ===================================================================== */
+function viewAnalises(){
+  const p=PLAYERS[CURRENT], pd=pdata(CURRENT), logs=pd.logs;
+  const totalH=(logs.reduce((a,l)=>a+(+l.min||0),0)/60).toFixed(1);
+  const days=new Set(logs.map(l=>l.date)).size;
+  // tag breakdown
+  const tagMin={};
+  logs.forEach(l=>{ const dr=Object.values(DRILLS).find(d=>d.t===l.drill);
+    (dr?dr.tags:["Outro"]).forEach(t=>tagMin[t]=(tagMin[t]||0)+(+l.min||0)); });
+  const maxTag=Math.max(1,...Object.values(tagMin));
+  const tagBars=Object.entries(tagMin).sort((a,b)=>b[1]-a[1]).map(([t,mn])=>
+    `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12.5px"><span>${t}</span><span class="muted">${(mn/60).toFixed(1)}h</span></div><div class="bar"><i style="width:${Math.round(mn/maxTag*100)}%"></i></div></div>`).join("")
+    || `<p class="muted small">Sem dados ainda — registra treinos pra ver onde você foca.</p>`;
+  return `
+  <div class="grid g3" style="margin-bottom:18px">
+    <div class="stat"><div class="big">${totalH}h</div><div class="lbl">Total treinado</div></div>
+    <div class="stat"><div class="big">${days}</div><div class="lbl">Dias com registro</div></div>
+    <div class="stat"><div class="big">${logs.length}</div><div class="lbl">Sessões logadas</div></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Onde seu tempo foi (por tipo)</h3>
+    ${tagBars}
+    <div class="note">Coach: equilibre. Se uma barra está zerada, esse pedaço do jogo vai te custar rounds. ${p.tag==='AWP'?'AWP exige muito aim isolado — não esquece os executes de time.':p.tag==='IGL'?'IGL precisa de util + VOD review acima de tudo.':''}</div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Caderno de anotações (${p.name})</h3>
+    <p class="lead">Erros recorrentes, leituras de adversário, lembretes pessoais.</p>
+    <textarea id="notes" rows="5" placeholder="Ex: 'parei de re-posicionar com a AWP', 'tilto quando perco pistol'...">${pd.notes||""}</textarea>
+    <button class="btn pri" style="margin-top:10px" onclick="saveNotes()">Salvar anotações</button>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Histórico de treino</h3>
+    ${logs.length?logs.map((l,i)=>`<div class="logitem">
+      <div class="top"><span class="dt">${l.date}</span><span class="du">${l.min||0} min</span><button class="del" title="apagar" onclick="delLog(${i})">×</button></div>
+      <div class="tx"><b>${l.drill}</b>${l.note?`\n${l.note}`:""}</div>
+    </div>`).join(""):`<p class="muted">Nenhum registro ainda. Marque os drills na aba <b>Treino do Dia</b> ou registre manualmente.</p>`}
+  </div>`;
+}
+function saveNotes(){ pdata(CURRENT).notes=document.getElementById("notes").value; save(); alert("Anotações salvas."); }
+function delLog(i){ pdata(CURRENT).logs.splice(i,1); save(); renderTab(); }
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+renderRoster();
+</script>
+</body>
+</html>
